@@ -1,9 +1,10 @@
-const CACHE_NAME = 'guide-portfolio-ia-v1';
+const CACHE_NAME = 'guide-portfolio-ia-v2';
 const ASSETS_TO_CACHE = [
   './guide.html',
   './index.html',
   './manifest.webmanifest',
-  './logo-imis.png'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -28,11 +29,9 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
-
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Stratégie : réseau d'abord si connecté (pour avoir tes mises à jour), sinon cache hors ligne instantané
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
