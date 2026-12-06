@@ -1,0 +1,26 @@
+{
+  "name": "Guide Portfolio IA – IMIS Afrika & ONG HLEMI",
+  "short_name": "Guide Portfolio IA",
+  "description": "Guide pas à pas : créer et publier son site portfolio avec l'IA, accessible hors ligne.",
+  "start_url": "./guide.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0E1A4D",
+  "theme_color": "#0B5FCB",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "./logo-imis.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./logo-imis.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
