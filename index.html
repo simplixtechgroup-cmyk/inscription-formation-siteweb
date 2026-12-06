@@ -4,7 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Inscription – Formation Certifiante | IMIS Afrika</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+  :root {
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --ink: #141413;
+    --ink-soft: #4E4D49;
+    --muted: #7B7972;
+    --line: #E5E2DA;
+    --line-strong: #CCC8BD;
+    --accent: #E84E0F;
+    --accent-hover: #C84009;
+    --accent-tint: #FFF6F1;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -12,159 +28,207 @@
   }
 
   body {
-    background-color: #F6F4F0;
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: #111827;
-    line-height: 1.5;
-    padding: 28px 14px 56px;
+    background-color: var(--bg);
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
   }
 
-  .wrapper {
-    width: 100%;
-    max-width: 680px;
+  /* Barre supérieure sobre */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+    padding: 0 28px;
+  }
+
+  .topbar-inner {
+    max-width: 1080px;
     margin: 0 auto;
-  }
-
-  .card {
-    background: #FFFFFF;
-    border: 1px solid #E5E7EB;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 18px 45px rgba(17, 24, 39, 0.08);
-  }
-
-  /* Bandeau marque + logo IMIS Afrika */
-  .brand-bar {
-    background: #FFFFFF;
-    padding: 16px 32px;
-    border-bottom: 1px solid #F1F5F9;
+    height: 74px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+    gap: 16px;
   }
 
-  .brand-logo-wrap {
-    display: flex;
+  .brand-link {
+    display: inline-flex;
     align-items: center;
     gap: 12px;
+    text-decoration: none;
+    color: var(--ink);
   }
 
-  .brand-logo-wrap img {
-    max-height: 46px;
-    max-width: 180px;
+  .brand-link img {
+    height: 44px;
     width: auto;
-    height: auto;
+    max-width: 190px;
+    object-fit: contain;
     display: block;
   }
 
   .brand-fallback {
     display: none;
     font-size: 17px;
-    font-weight: 900;
-    letter-spacing: 0.5px;
-    color: #111827;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    color: var(--ink);
   }
 
   .brand-fallback span {
-    color: #E84E0F;
+    color: var(--accent);
   }
 
-  .brand-tag {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: #C2410C;
-    background: #FFF4ED;
-    border: 1px solid #FED7AA;
-    padding: 5px 12px;
-    border-radius: 999px;
-  }
-
-  /* Hero aux couleurs IMIS Afrika (Noir anthracite + Orange vif) */
-  .hero {
-    background: linear-gradient(135deg, #111827 0%, #1F2937 65%, #3B1D0E 100%);
-    padding: 36px 34px 32px;
-    color: #FFFFFF;
-  }
-
-  .hero-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    background: #FF6600;
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.3px;
-    text-transform: uppercase;
-    padding: 6px 14px;
-    border-radius: 999px;
-    margin-bottom: 16px;
-  }
-
-  .hero h1 {
-    font-size: 27px;
-    line-height: 1.24;
-    font-weight: 800;
-    letter-spacing: -0.4px;
-    margin-bottom: 12px;
-  }
-
-  .hero h1 span {
-    color: #FB923C;
-  }
-
-  .hero p {
-    font-size: 15px;
-    line-height: 1.6;
-    color: #E5E7EB;
-    max-width: 560px;
-  }
-
-  .reassure-bar {
-    background: #FFF9F5;
-    border-bottom: 1px solid #FDE4D2;
-    padding: 14px 34px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 18px;
+  .topbar-meta {
     font-size: 13px;
-    font-weight: 600;
-    color: #374151;
+    font-weight: 500;
+    color: var(--muted);
   }
 
-  .reassure-item {
+  /* Mise en page éditoriale en 2 colonnes */
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 48px 28px 72px;
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 56px;
+    align-items: start;
+  }
+
+  /* Colonne gauche : présentation humaine et posée */
+  .intro {
+    position: sticky;
+    top: 32px;
+  }
+
+  .eyebrow {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-  }
-
-  .form-body {
-    padding: 32px 34px 34px;
-  }
-
-  .section-title {
+    gap: 10px;
     font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #E84E0F;
-    margin-bottom: 16px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid #F1F5F9;
+    color: var(--accent);
+    margin-bottom: 18px;
   }
 
-  .section-block {
+  .eyebrow::before {
+    content: "";
+    display: inline-block;
+    width: 22px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .intro h1 {
+    font-size: 38px;
+    line-height: 1.14;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 18px;
+  }
+
+  .intro h1 em {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 44px;
+    color: var(--accent);
+  }
+
+  .intro-lead {
+    font-size: 15.5px;
+    line-height: 1.68;
+    color: var(--ink-soft);
+    margin-bottom: 32px;
+  }
+
+  .details-list {
+    border-top: 1px solid var(--line);
     margin-bottom: 28px;
   }
 
-  .grid-2 {
+  .details-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+
+  .details-key {
+    color: var(--muted);
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  .details-val {
+    color: var(--ink);
+    font-weight: 600;
+    text-align: right;
+  }
+
+  .help-note {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .help-note a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* Colonne droite : feuille de formulaire nette */
+  .form-sheet {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 36px 38px;
+    box-shadow: 0 2px 14px rgba(20, 20, 19, 0.035);
+  }
+
+  .form-header {
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .form-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+
+  .form-header p {
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  .group {
+    margin-bottom: 28px;
+  }
+
+  .group-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 14px;
+  }
+
+  .row-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 16px;
+    gap: 14px;
   }
 
   .field {
@@ -175,23 +239,22 @@
     margin-bottom: 0;
   }
 
-  label.field-label {
+  label.lbl {
     display: block;
-    font-size: 14px;
-    font-weight: 700;
-    color: #111827;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink);
     margin-bottom: 6px;
   }
 
   .req {
-    color: #E84E0F;
-    margin-left: 2px;
+    color: var(--accent);
   }
 
-  .hint {
+  .sub-hint {
     font-size: 12px;
-    color: #6B7280;
-    margin-top: 4px;
+    color: var(--muted);
+    margin-top: 5px;
   }
 
   input[type="text"],
@@ -200,471 +263,471 @@
   select,
   textarea {
     width: 100%;
-    border: 1.5px solid #D1D5DB;
-    background: #F9FAFB;
-    border-radius: 10px;
-    padding: 12px 14px;
+    background: #FFFFFF;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    padding: 11px 13px;
     font-family: inherit;
     font-size: 14px;
-    color: #111827;
-    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    color: var(--ink);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #A09D94;
   }
 
   input:focus,
   select:focus,
   textarea:focus {
     outline: none;
-    border-color: #E84E0F;
-    background: #FFFFFF;
-    box-shadow: 0 0 0 3px rgba(232, 78, 15, 0.12);
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(232, 78, 15, 0.10);
   }
 
   textarea {
-    min-height: 88px;
+    min-height: 86px;
     resize: vertical;
   }
 
-  .choices-grid {
+  /* Choix radio sobres */
+  .choices {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
   }
 
-  .choice-card {
+  .choice {
     display: flex;
     align-items: flex-start;
     gap: 10px;
-    background: #F9FAFB;
-    border: 1.5px solid #E5E7EB;
-    border-radius: 10px;
-    padding: 11px 13px;
+    padding: 11px 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    background: #FFFFFF;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
     cursor: pointer;
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #111827;
     transition: border-color 0.15s ease, background-color 0.15s ease;
   }
 
-  .choice-card:hover {
-    border-color: #FDBA74;
-    background: #FFF9F5;
+  .choice:hover {
+    border-color: var(--ink-soft);
   }
 
-  .choice-card input {
-    margin-top: 3px;
-    accent-color: #E84E0F;
-    flex-shrink: 0;
-  }
-
-  .declaration-box {
-    background: #FFF4ED;
-    border: 1.5px solid #FDBA74;
-    border-radius: 14px;
-    padding: 20px 22px;
-    margin-bottom: 24px;
-  }
-
-  .declaration-head {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: #C2410C;
-    margin-bottom: 10px;
-  }
-
-  .declaration-label {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    cursor: pointer;
-    font-size: 14px;
-    line-height: 1.55;
-    color: #111827;
+  .choice:has(input:checked) {
+    border-color: var(--accent);
+    background: var(--accent-tint);
     font-weight: 600;
   }
 
-  .declaration-label input[type="checkbox"] {
-    width: 19px;
-    height: 19px;
-    margin-top: 2px;
-    accent-color: #E84E0F;
+  .choice input {
+    margin-top: 3px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  /* Déclaration formelle */
+  .declaration {
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin-bottom: 22px;
+  }
+
+  .declaration-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .declaration label {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-soft);
+    cursor: pointer;
+  }
+
+  .declaration input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    margin-top: 3px;
+    accent-color: var(--accent);
     flex-shrink: 0;
     cursor: pointer;
   }
 
-  .submit-btn {
+  /* Bouton d'envoi */
+  .btn-submit {
     width: 100%;
     appearance: none;
     border: none;
-    background: #E84E0F;
+    background: var(--accent);
     color: #FFFFFF;
     font-family: inherit;
-    font-size: 15px;
-    font-weight: 800;
-    padding: 16px 24px;
-    border-radius: 12px;
+    font-size: 14.5px;
+    font-weight: 700;
+    padding: 14px 20px;
+    border-radius: 8px;
     cursor: pointer;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
     transition: background-color 0.15s ease;
   }
 
-  .submit-btn:hover {
-    background: #C9410A;
+  .btn-submit:hover {
+    background: var(--accent-hover);
   }
 
-  .submit-btn:disabled {
-    opacity: 0.7;
+  .btn-submit:disabled {
+    opacity: 0.65;
     cursor: not-allowed;
   }
 
-  .privacy-note {
-    text-align: center;
-    font-size: 12px;
-    color: #6B7280;
+  .footnote {
     margin-top: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    text-align: center;
   }
 
-  .error-msg {
+  .error-box {
     display: none;
     background: #FEF2F2;
     border: 1px solid #FECACA;
     color: #991B1B;
     font-size: 13px;
-    font-weight: 600;
-    padding: 12px 14px;
-    border-radius: 10px;
-    margin-bottom: 16px;
+    font-weight: 500;
+    padding: 11px 14px;
+    border-radius: 8px;
+    margin-bottom: 18px;
   }
 
-  .success-panel {
+  /* Confirmation */
+  .success-box {
     display: none;
-    padding: 42px 34px;
-    text-align: center;
+    padding: 20px 6px;
   }
 
-  .success-circle {
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: #FFF4ED;
-    border: 2px solid #FDBA74;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto 18px;
-  }
-
-  .success-panel h2 {
-    font-size: 24px;
-    color: #111827;
+  .success-kicker {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--accent);
     margin-bottom: 10px;
   }
 
-  .success-panel p {
-    font-size: 15px;
-    color: #374151;
-    max-width: 480px;
-    margin: 0 auto 24px;
-    line-height: 1.6;
+  .success-box h2 {
+    font-size: 24px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+    color: var(--ink);
   }
 
-  .wa-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: #111827;
+  .success-box p {
+    font-size: 14.5px;
+    color: var(--ink-soft);
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
+
+  .btn-wa {
+    display: inline-block;
+    background: var(--ink);
     color: #FFFFFF;
     text-decoration: none;
     font-size: 14px;
-    font-weight: 700;
-    padding: 13px 22px;
-    border-radius: 10px;
-  }
-
-  .footer {
-    background: #F9FAFB;
-    border-top: 1px solid #E5E7EB;
-    padding: 20px 28px;
-    text-align: center;
-    font-size: 13px;
-    color: #4B5563;
-  }
-
-  .footer a {
-    color: #E84E0F;
     font-weight: 600;
-    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+  }
+
+  .btn-wa:hover {
+    background: #2C2C2A;
   }
 
   .hidden-trap {
     display: none !important;
   }
 
-  @media (max-width: 620px) {
-    body { padding: 12px 10px 40px; }
-    .brand-bar, .hero, .reassure-bar, .form-body, .success-panel {
-      padding-left: 20px;
-      padding-right: 20px;
+  /* Responsive */
+  @media (max-width: 900px) {
+    .page {
+      grid-template-columns: 1fr;
+      gap: 32px;
+      padding: 32px 18px 56px;
     }
-    .hero h1 { font-size: 23px; }
-    .grid-2, .choices-grid { grid-template-columns: 1fr; }
+    .intro {
+      position: static;
+    }
+    .intro h1 {
+      font-size: 31px;
+    }
+    .intro h1 em {
+      font-size: 36px;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .topbar {
+      padding: 0 18px;
+    }
+    .topbar-meta {
+      display: none;
+    }
+    .form-sheet {
+      padding: 24px 20px;
+    }
+    .row-2, .choices {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 </head>
 <body>
 
-<div class="wrapper">
-  <div class="card">
-
-    <!-- En-tête de marque IMIS Afrika -->
-    <div class="brand-bar">
-      <div class="brand-logo-wrap">
-        <img src="logo-imis.png" alt="IMIS Afrika" onerror="this.style.display='none';document.getElementById('logoFallback').style.display='inline-block';">
-        <div class="brand-fallback" id="logoFallback"><span>IMIS</span> AFRIKA</div>
-      </div>
-      <div class="brand-tag">Formation certifiante</div>
-    </div>
-
-    <!-- Hero -->
-    <div class="hero">
-      <div class="hero-badge">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"></path>
-          <circle cx="12" cy="8" r="6"></circle>
-        </svg>
-        Parcours certifiant &middot; Places limitées
-      </div>
-      <h1>Passe au niveau supérieur avec <span>IMIS Afrika</span></h1>
-      <p>
-        Tu as découvert les bases via notre ebook ? Complète ce court formulaire pour t'inscrire à la formation certifiante (payante). L'équipe IMIS Afrika te recontactera avec le programme complet, le tarif et le calendrier.
-      </p>
-    </div>
-
-    <!-- Points clés -->
-    <div class="reassure-bar">
-      <div class="reassure-item">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E84E0F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path>
-        </svg>
-        Accompagnement pratique pas à pas
-      </div>
-      <div class="reassure-item">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#E84E0F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path>
-        </svg>
-        Certificat de fin de parcours
-      </div>
-      <div class="reassure-item">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#111827" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path>
-        </svg>
-        Suivi rapide par l'équipe IMIS Afrika
-      </div>
-    </div>
-
-    <!-- FORMULAIRE -->
-    <div class="form-body" id="formContainer">
-      <form id="certifForm">
-        <p class="hidden-trap">
-          <label>Ne pas remplir : <input name="bot-field" id="botField"></label>
-        </p>
-
-        <div class="error-msg" id="errorMsg"></div>
-
-        <!-- 1. Coordonnées -->
-        <div class="section-block">
-          <div class="section-title">1. Tes coordonnées</div>
-
-          <div class="field">
-            <label class="field-label" for="nom_prenom">Nom et prénoms <span class="req">*</span></label>
-            <input type="text" id="nom_prenom" name="nom_prenom" placeholder="Ex. : Damien Hounkpedaho" required>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label class="field-label" for="whatsapp">Numéro WhatsApp / Téléphone <span class="req">*</span></label>
-              <input type="tel" id="whatsapp" name="whatsapp" placeholder="Ex. : +229 01 97 00 00 00" required>
-              <div class="hint">Indique l'indicatif pays si hors Bénin.</div>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="email">Adresse e-mail <span class="req">*</span></label>
-              <input type="email" id="email" name="email" placeholder="exemple@gmail.com" required>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="field-label" for="ville">Ville / Pays de résidence <span class="req">*</span></label>
-            <input type="text" id="ville" name="ville" placeholder="Ex. : Cotonou, Bénin" required>
-          </div>
-        </div>
-
-        <!-- 2. Profil & besoins -->
-        <div class="section-block">
-          <div class="section-title">2. Ton profil et ton projet</div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label class="field-label" for="situation">Situation actuelle <span class="req">*</span></label>
-              <select id="situation" name="situation" required>
-                <option value="">-- Choisir une option --</option>
-                <option value="Étudiant(e)">Étudiant(e)</option>
-                <option value="Diplômé(e) en recherche d'emploi">Diplômé(e) en recherche d'emploi</option>
-                <option value="Salarié(e) / Professionnel(le)">Salarié(e) / Professionnel(le)</option>
-                <option value="Entrepreneur(e) / Indépendant(e)">Entrepreneur(e) / Indépendant(e)</option>
-                <option value="Autre">Autre</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="ordinateur">As-tu un ordinateur portable ? <span class="req">*</span></label>
-              <select id="ordinateur" name="ordinateur" required>
-                <option value="">-- Choisir --</option>
-                <option value="Oui, j'ai un ordinateur">Oui, j'ai un ordinateur</option>
-                <option value="Non, mais je peux m'en procurer un">Non, mais je peux m'en procurer un</option>
-                <option value="Non, pas pour le moment">Non, pas pour le moment</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="field-label">Ton objectif principal avec la formation certifiante <span class="req">*</span></label>
-            <div class="choices-grid">
-              <label class="choice-card">
-                <input type="radio" name="objectif" value="Créer mon portfolio professionnel complet" required>
-                <span>Créer mon portfolio professionnel complet</span>
-              </label>
-              <label class="choice-card">
-                <input type="radio" name="objectif" value="Créer un site pour mon entreprise ou projet">
-                <span>Créer un site pour mon entreprise ou projet</span>
-              </label>
-              <label class="choice-card">
-                <input type="radio" name="objectif" value="Proposer des sites web à des clients (freelance)">
-                <span>Proposer des sites web à des clients (freelance)</span>
-              </label>
-              <label class="choice-card">
-                <input type="radio" name="objectif" value="Obtenir une certification pour mon CV">
-                <span>Obtenir une certification pour mon CV</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="grid-2">
-            <div class="field">
-              <label class="field-label" for="origine">Comment as-tu connu cette formation ?</label>
-              <select id="origine" name="origine">
-                <option value="Via l'ebook IMIS Afrika">Via l'ebook</option>
-                <option value="Atelier d'initiation + ebook">Atelier d'initiation + ebook</option>
-                <option value="Réseaux sociaux IMIS Afrika">Réseaux sociaux IMIS Afrika</option>
-                <option value="Recommandation d'un proche">Recommandation d'un proche</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label class="field-label" for="contact_pref">Comment préfères-tu être contacté(e) ? <span class="req">*</span></label>
-              <select id="contact_pref" name="contact_pref" required>
-                <option value="WhatsApp">Message WhatsApp</option>
-                <option value="Appel téléphonique">Appel téléphonique</option>
-                <option value="E-mail">E-mail</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="field">
-            <label class="field-label" for="message">Une question ou une précision ? (optionnel)</label>
-            <textarea id="message" name="message" placeholder="Disponibilités souhaitées (semaine, week-end, en ligne ou présentiel), attentes particulières..."></textarea>
-          </div>
-        </div>
-
-        <!-- 3. Déclaration d'inscription certifiante -->
-        <div class="declaration-box">
-          <div class="declaration-head">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C2410C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path>
-              <path d="m9 12 2 2 4-4"></path>
-            </svg>
-            Déclaration de candidature
-          </div>
-          <label class="declaration-label">
-            <input type="checkbox" id="declaration" name="declaration" value="Oui, je souhaite suivre la formation certifiante payante d'IMIS Afrika" required>
-            <span>
-              Je déclare souhaiter m'inscrire à la <strong>formation certifiante (payante)</strong> d'<strong>IMIS Afrika</strong> et j'accepte d'être recontacté(e) par l'équipe pour recevoir les modalités pratiques, le tarif et finaliser mon inscription. <span class="req">*</span>
-            </span>
-          </label>
-        </div>
-
-        <button type="submit" class="submit-btn" id="submitBtn">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"></path>
-            <path d="m21.854 2.147-10.94 10.939"></path>
-          </svg>
-          <span id="submitBtnText">Envoyer ma demande d'inscription certifiante</span>
-        </button>
-
-        <p class="privacy-note">
-          Tes informations restent strictement confidentielles et servent uniquement à te recontacter pour cette formation.
-        </p>
-      </form>
-    </div>
-
-    <!-- PANNEAU DE CONFIRMATION -->
-    <div class="success-panel" id="successPanel">
-      <div class="success-circle">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#E84E0F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="m9 12 2 2 4-4"></path>
-        </svg>
-      </div>
-      <h2>Demande bien enregistrée !</h2>
-      <p>
-        Merci pour ta confiance. Nous avons bien noté ton souhait de rejoindre la <strong>formation certifiante</strong>. Un membre de l'équipe <strong>IMIS Afrika</strong> te contactera très prochainement.
-      </p>
-      <a href="#" id="waDirectLink" target="_blank" class="wa-btn">
-        Accélérer le suivi sur WhatsApp &rarr;
+  <!-- En-tête sobre -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#" class="brand-link">
+        <img
+          src="./logo-imis.png"
+          alt="IMIS Afrika"
+          id="brandLogo"
+          onerror="loadRawLogo(this)"
+        >
+        <span class="brand-fallback" id="logoFallback"><span>IMIS</span> AFRIKA</span>
       </a>
+      <div class="topbar-meta">Programme de formation certifiante</div>
     </div>
+  </header>
 
-    <!-- Pied de page -->
-    <div class="footer">
-      <strong>IMIS Afrika</strong> &middot; Formation certifiante &middot;
-      <a href="tel:+2290128821818">+229 01 28 82 18 18</a>
-    </div>
+  <!-- Contenu principal -->
+  <main class="page">
 
-  </div>
-</div>
+    <!-- Colonne éditoriale gauche -->
+    <section class="intro">
+      <div class="eyebrow">Formation certifiante</div>
+      <h1>Maîtrisez la création web avec <em>IMIS Afrika.</em></h1>
+      <p class="intro-lead">
+        Vous avez parcouru notre ebook et souhaitez franchir un cap concret ? Remplissez ce formulaire de candidature. Un membre de notre équipe vous contactera personnellement pour vous communiquer le programme détaillé, le calendrier et les conditions d'inscription.
+      </p>
+
+      <div class="details-list">
+        <div class="details-row">
+          <span class="details-key">Format</span>
+          <span class="details-val">Pratique &amp; accompagnement guidé</span>
+        </div>
+        <div class="details-row">
+          <span class="details-key">Validation</span>
+          <span class="details-val">Certificat de fin de formation</span>
+        </div>
+        <div class="details-row">
+          <span class="details-key">Suite de la demande</span>
+          <span class="details-val">Prise de contact sous peu</span>
+        </div>
+      </div>
+
+      <p class="help-note">
+        Une question avant de valider votre demande ? Appelez ou écrivez sur WhatsApp au
+        <a href="tel:+2290128821818">+229 01 28 82 18 18</a>.
+      </p>
+    </section>
+
+    <!-- Colonne droite : Formulaire -->
+    <section class="form-sheet">
+      <div id="formContainer">
+        <div class="form-header">
+          <h2>Demande d'inscription</h2>
+          <p>Les champs marqués d'un <span class="req">*</span> sont nécessaires pour vous recontacter.</p>
+        </div>
+
+        <form id="certifForm">
+          <p class="hidden-trap">
+            <label>Ne pas remplir : <input name="bot-field" id="botField"></label>
+          </p>
+
+          <div class="error-box" id="errorMsg"></div>
+
+          <div class="group">
+            <div class="group-title">Vos coordonnées</div>
+
+            <div class="field">
+              <label class="lbl" for="nom_prenom">Nom et prénoms <span class="req">*</span></label>
+              <input type="text" id="nom_prenom" name="nom_prenom" placeholder="Ex. : Damien Hounkpedaho" required>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="lbl" for="whatsapp">Numéro WhatsApp <span class="req">*</span></label>
+                <input type="tel" id="whatsapp" name="whatsapp" placeholder="+229 01 97 00 00 00" required>
+                <div class="sub-hint">Avec l'indicatif si hors Bénin.</div>
+              </div>
+
+              <div class="field">
+                <label class="lbl" for="email">Adresse e-mail <span class="req">*</span></label>
+                <input type="email" id="email" name="email" placeholder="nom@exemple.com" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="lbl" for="ville">Ville et pays <span class="req">*</span></label>
+              <input type="text" id="ville" name="ville" placeholder="Ex. : Cotonou, Bénin" required>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="group-title">Votre profil et votre objectif</div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="lbl" for="situation">Situation actuelle <span class="req">*</span></label>
+                <select id="situation" name="situation" required>
+                  <option value="">Choisir...</option>
+                  <option value="Étudiant(e)">Étudiant(e)</option>
+                  <option value="Diplômé(e) en recherche d'emploi">Diplômé(e) en recherche d'emploi</option>
+                  <option value="Salarié(e) / Professionnel(le)">Salarié(e) / Professionnel(le)</option>
+                  <option value="Entrepreneur(e) / Indépendant(e)">Entrepreneur(e) / Indépendant(e)</option>
+                  <option value="Autre">Autre</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="lbl" for="ordinateur">Ordinateur portable <span class="req">*</span></label>
+                <select id="ordinateur" name="ordinateur" required>
+                  <option value="">Choisir...</option>
+                  <option value="Oui, j'ai un ordinateur">Oui, j'en ai un</option>
+                  <option value="Non, mais je peux m'en procurer un">Non, mais je peux m'en procurer un</option>
+                  <option value="Non, pas pour le moment">Non, pas pour le moment</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="lbl">Ce que vous souhaitez accomplir <span class="req">*</span></label>
+              <div class="choices">
+                <label class="choice">
+                  <input type="radio" name="objectif" value="Créer mon portfolio professionnel complet" required>
+                  <span>Créer mon portfolio professionnel complet</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="objectif" value="Créer un site pour mon entreprise ou projet">
+                  <span>Créer un site pour mon entreprise ou projet</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="objectif" value="Proposer des sites web à des clients (freelance)">
+                  <span>Créer des sites pour des clients (freelance)</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="objectif" value="Obtenir une certification pour mon CV">
+                  <span>Obtenir un certificat pour mon CV</span>
+                </label>
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="field">
+                <label class="lbl" for="origine">Comment avez-vous connu ce parcours ?</label>
+                <select id="origine" name="origine">
+                  <option value="Via l'ebook IMIS Afrika">Via l'ebook</option>
+                  <option value="Atelier d'initiation + ebook">Atelier d'initiation + ebook</option>
+                  <option value="Réseaux sociaux IMIS Afrika">Réseaux sociaux IMIS Afrika</option>
+                  <option value="Recommandation d'un proche">Recommandation d'un proche</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label class="lbl" for="contact_pref">Moyen de contact préféré <span class="req">*</span></label>
+                <select id="contact_pref" name="contact_pref" required>
+                  <option value="WhatsApp">Message WhatsApp</option>
+                  <option value="Appel téléphonique">Appel téléphonique</option>
+                  <option value="E-mail">E-mail</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="lbl" for="message">Précisions ou disponibilités (facultatif)</label>
+              <textarea id="message" name="message" placeholder="Vos préférences horaires (semaine, week-end, présentiel ou en ligne) ou questions..."></textarea>
+            </div>
+          </div>
+
+          <div class="declaration">
+            <div class="declaration-title">Confirmation d'intérêt</div>
+            <label>
+              <input type="checkbox" id="declaration" name="declaration" value="Oui, je souhaite suivre la formation certifiante payante d'IMIS Afrika" required>
+              <span>
+                Je déclare souhaiter m'inscrire à la <strong>formation certifiante (payante) d'IMIS Afrika</strong> et j'accepte d'être recontacté(e) pour connaître le tarif, les dates et finaliser mon inscription. <span class="req">*</span>
+              </span>
+            </label>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">
+            Envoyer ma demande d'inscription &rarr;
+          </button>
+
+          <p class="footnote">
+            Vos données restent confidentielles et servent uniquement à organiser votre prise de contact.
+          </p>
+        </form>
+      </div>
+
+      <!-- Écran de confirmation -->
+      <div class="success-box" id="successPanel">
+        <div class="success-kicker">Demande enregistrée</div>
+        <h2>Merci, nous avons bien reçu votre inscription.</h2>
+        <p>
+          Votre demande pour la <strong>formation certifiante d'IMIS Afrika</strong> a bien été transmise. Notre équipe reviendra vers vous très rapidement selon votre préférence de contact.
+        </p>
+        <a href="#" id="waDirectLink" target="_blank" class="btn-wa">
+          Envoyer aussi un message sur WhatsApp &rarr;
+        </a>
+      </div>
+    </section>
+
+  </main>
 
 <script>
+  function loadRawLogo(img) {
+    if (!img.dataset.triedRaw) {
+      img.dataset.triedRaw = "1";
+      img.src = "https://raw.githubusercontent.com/simplixtechgroup-cmyk/inscription-formation-siteweb/main/logo-imis.png";
+    } else {
+      img.style.display = "none";
+      document.getElementById("logoFallback").style.display = "inline-block";
+    }
+  }
+
   var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxnp-bLgAddb51nNBxkzWx9pNYKTX7tabsAX6TJCodaCOgpScO9atZKQKt9_6En96en/exec";
 
-  var form = document.getElementById('certifForm');
-  var submitBtn = document.getElementById('submitBtn');
-  var submitBtnText = document.getElementById('submitBtnText');
-  var errorMsg = document.getElementById('errorMsg');
-  var formContainer = document.getElementById('formContainer');
-  var successPanel = document.getElementById('successPanel');
-  var waDirectLink = document.getElementById('waDirectLink');
+  var form = document.getElementById("certifForm");
+  var submitBtn = document.getElementById("submitBtn");
+  var errorMsg = document.getElementById("errorMsg");
+  var formContainer = document.getElementById("formContainer");
+  var successPanel = document.getElementById("successPanel");
+  var waDirectLink = document.getElementById("waDirectLink");
 
   function buildWhatsAppUrl(data) {
     var lines = [
       "Bonjour IMIS Afrika, je souhaite m'inscrire à la formation certifiante :",
-      "- Nom : " + (data.get('nom_prenom') || ''),
-      "- WhatsApp : " + (data.get('whatsapp') || ''),
-      "- E-mail : " + (data.get('email') || ''),
-      "- Ville : " + (data.get('ville') || ''),
-      "- Situation : " + (data.get('situation') || ''),
-      "- Ordinateur : " + (data.get('ordinateur') || ''),
-      "- Objectif : " + (data.get('objectif') || ''),
-      "- Contact préféré : " + (data.get('contact_pref') || '')
+      "- Nom : " + (data.get("nom_prenom") || ""),
+      "- WhatsApp : " + (data.get("whatsapp") || ""),
+      "- E-mail : " + (data.get("email") || ""),
+      "- Ville : " + (data.get("ville") || ""),
+      "- Situation : " + (data.get("situation") || ""),
+      "- Ordinateur : " + (data.get("ordinateur") || ""),
+      "- Objectif : " + (data.get("objectif") || ""),
+      "- Contact préféré : " + (data.get("contact_pref") || "")
     ];
-    if (data.get('message')) {
-      lines.push("- Précision : " + data.get('message'));
+    if (data.get("message")) {
+      lines.push("- Précision : " + data.get("message"));
     }
     lines.push("Je confirme vouloir suivre la formation certifiante et être recontacté(e).");
     return "https://wa.me/2290128821818?text=" + encodeURIComponent(lines.join("\n"));
@@ -672,16 +735,16 @@
 
   function showSuccess(data) {
     waDirectLink.href = buildWhatsAppUrl(data);
-    formContainer.style.display = 'none';
-    successPanel.style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    formContainer.style.display = "none";
+    successPanel.style.display = "block";
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  form.addEventListener('submit', function (e) {
+  form.addEventListener("submit", function (e) {
     e.preventDefault();
-    errorMsg.style.display = 'none';
+    errorMsg.style.display = "none";
 
-    if (document.getElementById('botField').value) {
+    if (document.getElementById("botField").value) {
       return;
     }
 
@@ -692,10 +755,10 @@
 
     var formData = new FormData(form);
     submitBtn.disabled = true;
-    submitBtnText.textContent = "Enregistrement en cours...";
+    submitBtn.textContent = "Envoi en cours...";
 
     fetch(GOOGLE_SCRIPT_URL, {
-      method: 'POST',
+      method: "POST",
       body: new URLSearchParams(formData)
     })
     .then(function (res) { return res.json(); })
@@ -708,9 +771,9 @@
     })
     .catch(function () {
       submitBtn.disabled = false;
-      submitBtnText.textContent = "Envoyer ma demande d'inscription certifiante";
-      errorMsg.textContent = "Impossible d'enregistrer pour le moment. Vérifie ta connexion ou écris-nous au +229 01 28 82 18 18.";
-      errorMsg.style.display = 'block';
+      submitBtn.textContent = "Envoyer ma demande d'inscription →";
+      errorMsg.textContent = "L'envoi n'a pas pu aboutir. Vérifiez votre connexion ou contactez-nous au +229 01 28 82 18 18.";
+      errorMsg.style.display = "block";
     });
   });
 </script>
