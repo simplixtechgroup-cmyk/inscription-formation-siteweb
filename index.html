@@ -97,7 +97,7 @@
     align-items: start;
   }
 
-  /* Colonne gauche : présentation humaine et posée */
+  /* Colonne gauche */
   .intro {
     position: sticky;
     top: 32px;
@@ -186,7 +186,7 @@
     text-underline-offset: 3px;
   }
 
-  /* Colonne droite : feuille de formulaire nette */
+  /* Colonne droite : feuille de formulaire */
   .form-sheet {
     background: var(--surface);
     border: 1px solid var(--line);
@@ -291,7 +291,6 @@
     resize: vertical;
   }
 
-  /* Choix radio sobres */
   .choices {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -329,7 +328,6 @@
     flex-shrink: 0;
   }
 
-  /* Déclaration formelle */
   .declaration {
     background: var(--bg);
     border: 1px solid var(--line);
@@ -365,7 +363,6 @@
     cursor: pointer;
   }
 
-  /* Bouton d'envoi */
   .btn-submit {
     width: 100%;
     appearance: none;
@@ -409,10 +406,10 @@
     margin-bottom: 18px;
   }
 
-  /* Confirmation */
+  /* Écran de confirmation + mise en avant de l'ebook */
   .success-box {
     display: none;
-    padding: 20px 6px;
+    padding: 10px 4px;
   }
 
   .success-kicker {
@@ -420,22 +417,84 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: var(--accent);
+    color: #166534;
     margin-bottom: 10px;
   }
 
   .success-box h2 {
-    font-size: 24px;
+    font-size: 25px;
     line-height: 1.25;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
     color: var(--ink);
   }
 
-  .success-box p {
+  .success-lead {
     font-size: 14.5px;
     color: var(--ink-soft);
     line-height: 1.65;
+    margin-bottom: 24px;
+  }
+
+  .ebook-callout {
+    background: var(--accent-tint);
+    border: 1px solid #F7C9A8;
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px 22px;
     margin-bottom: 22px;
+  }
+
+  .ebook-callout-kicker {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .ebook-callout h3 {
+    font-size: 18px;
+    color: var(--ink);
+    margin-bottom: 8px;
+  }
+
+  .ebook-callout p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+
+  .btn-ebook {
+    display: inline-block;
+    background: var(--accent);
+    color: #FFFFFF;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px 20px;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+  }
+
+  .btn-ebook:hover {
+    background: var(--accent-hover);
+  }
+
+  .wa-secondary {
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .wa-secondary span {
+    font-size: 13px;
+    color: var(--muted);
   }
 
   .btn-wa {
@@ -443,9 +502,9 @@
     background: var(--ink);
     color: #FFFFFF;
     text-decoration: none;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 600;
-    padding: 12px 20px;
+    padding: 10px 16px;
     border-radius: 8px;
   }
 
@@ -457,7 +516,6 @@
     display: none !important;
   }
 
-  /* Responsive */
   @media (max-width: 900px) {
     .page {
       grid-template-columns: 1fr;
@@ -487,6 +545,11 @@
     }
     .row-2, .choices {
       grid-template-columns: 1fr;
+    }
+    .btn-ebook, .btn-wa {
+      display: block;
+      width: 100%;
+      text-align: center;
     }
   }
 </style>
@@ -537,7 +600,7 @@
 
       <p class="help-note">
         Une question avant de valider votre demande ? Appelez ou écrivez sur WhatsApp au
-        <a href="tel:+2290128821818">+229 01 64 66 42 93</a>.
+        <a href="tel:+2290164664293">+229 01 64 66 42 93</a>.
       </p>
     </section>
 
@@ -679,16 +742,31 @@
         </form>
       </div>
 
-      <!-- Écran de confirmation -->
+      <!-- Écran de confirmation avec invitation à trouver/lire l'ebook -->
       <div class="success-box" id="successPanel">
         <div class="success-kicker">Demande enregistrée</div>
         <h2>Merci, nous avons bien reçu votre inscription.</h2>
-        <p>
-          Votre demande pour la <strong>formation certifiante d'IMIS Afrika</strong> a bien été transmise. Notre équipe reviendra vers vous très rapidement selon votre préférence de contact.
+        <p class="success-lead">
+          Votre demande pour la <strong>formation certifiante d'IMIS Afrika</strong> a bien été prise en compte. Un membre de notre équipe vous contactera très prochainement selon le moyen choisi.
         </p>
-        <a href="#" id="waDirectLink" target="_blank" class="btn-wa">
-          Envoyer aussi un message sur WhatsApp &rarr;
-        </a>
+
+        <div class="ebook-callout">
+          <div class="ebook-callout-kicker">Ressource offerte</div>
+          <h3>Trouvez et téléchargez notre ebook gratuit</h3>
+          <p>
+            En attendant notre prise de contact, retrouvez notre guide pas à pas <em>« Créer et publier son site portfolio avec l'IA »</em> pour préparer vos bases (consultable même hors ligne sur votre téléphone).
+          </p>
+          <a href="./guide.html" class="btn-ebook">
+            Trouver et ouvrir l'ebook &rarr;
+          </a>
+        </div>
+
+        <div class="wa-secondary">
+          <span>Vous souhaitez échanger dès maintenant ?</span>
+          <a href="#" id="waDirectLink" target="_blank" class="btn-wa">
+            Écrire sur WhatsApp &rarr;
+          </a>
+        </div>
       </div>
     </section>
 
@@ -730,7 +808,7 @@
       lines.push("- Précision : " + data.get("message"));
     }
     lines.push("Je confirme vouloir suivre la formation certifiante et être recontacté(e).");
-    return "https://wa.me/2290128821818?text=" + encodeURIComponent(lines.join("\n"));
+    return "https://wa.me/2290164664293?text=" + encodeURIComponent(lines.join("\n"));
   }
 
   function showSuccess(data) {
@@ -772,7 +850,7 @@
     .catch(function () {
       submitBtn.disabled = false;
       submitBtn.textContent = "Envoyer ma demande d'inscription →";
-      errorMsg.textContent = "L'envoi n'a pas pu aboutir. Vérifiez votre connexion ou contactez-nous au +229 01 28 82 18 18.";
+      errorMsg.textContent = "L'envoi n'a pas pu aboutir. Vérifiez votre connexion ou contactez-nous au +229 01 64 66 42 93.";
       errorMsg.style.display = "block";
     });
   });
