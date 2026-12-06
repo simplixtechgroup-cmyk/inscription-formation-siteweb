@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Générateur d'icônes – Symbole IMIS</title>
+<style>
+  body { font-family: Arial, sans-serif; background: #F3F7FD; color: #0E1A4D; display: flex; justify-content: center; padding: 40px 16px; }
+  .box { background: #FFF; border: 1px solid #DCE6F5; border-radius: 16px; padding: 28px; max-width: 440px; text-align: center; }
+  canvas { border: 1px solid #DCE6F5; border-radius: 24px; margin: 18px auto; display: block; width: 140px; height: 140px; }
+  button { background: #FF7300; color: #FFF; border: none; border-radius: 10px; padding: 12px 18px; font-weight: bold; font-size: 14px; cursor: pointer; margin: 6px; }
+</style>
+</head>
+<body>
+<div class="box">
+  <h2>Symbole pour l'écran d'accueil</h2>
+  <p style="font-size:13px;color:#55658A;margin-top:6px;">Télécharge ces 2 images carrées et dépose-les sur GitHub avec <code>guide.html</code>.</p>
+  <canvas id="preview" width="512" height="512"></canvas>
+  <button onclick="downloadIcon(192)">Télécharger icon-192.png</button>
+  <button onclick="downloadIcon(512)">Télécharger icon-512.png</button>
+</div>
+<script>
+  function drawSymbol(canvas) {
+    var ctx = canvas.getContext('2d');
+    var s = canvas.width;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, s, s);
+
+    function hexPath(cx, cy, r) {
+      ctx.beginPath();
+      for (var i = 0; i < 6; i++) {
+        var angle = (Math.PI / 180) * (60 * i - 90);
+        var x = cx + r * Math.cos(angle);
+        var y = cy + r * Math.sin(angle);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.closePath();
+    }
+
+    // Hexagone arrière pêche clair
+    ctx.fillStyle = '#FED7AA';
+    hexPath(s * 0.56, s * 0.50, s * 0.30);
+    ctx.fill();
+
+    // Hexagone avant orange vif
+    ctx.fillStyle = '#E84E0F';
+    hexPath(s * 0.44, s * 0.50, s * 0.32);
+    ctx.fill();
+
+    // Découpe intérieure blanche
+    ctx.fillStyle = '#FFFFFF';
+    hexPath(s * 0.44, s * 0.50, s * 0.16);
+    ctx.fill();
+  }
+
+  drawSymbol(document.getElementById('preview'));
+
+  function downloadIcon(size) {
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    drawSymbol(c);
+    var a = document.createElement('a');
+    a.download = 'icon-' + size + '.png';
+    a.href = c.toDataURL('image/png');
+    a.click();
+  }
+</script>
+</body>
+</html>
