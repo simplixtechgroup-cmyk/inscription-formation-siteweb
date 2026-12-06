@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Guide pas à pas – Créer et publier son site portfolio avec l'IA</title>
-
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0B5FCB">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -12,769 +11,361 @@
 <meta name="apple-mobile-web-app-title" content="Guide Portfolio IA">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-
 <style>
-  :root {
-    --navy: #0E1A4D;
-    --blue: #0B5FCB;
-    --blue-soft: #EAF4FF;
-    --blue-line: #C6DAF8;
-    --orange: #FF7300;
-    --orange-soft: #FFF5EC;
-    --gold: #FFB81C;
-    --green: #16A34A;
-    --green-soft: #ECFDF5;
-    --bg: #F3F7FD;
-    --surface: #FFFFFF;
-    --ink: #14203E;
-    --muted: #55658A;
-    --line: #DCE6F5;
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--bg);
-    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    color: var(--ink);
-    line-height: 1.6;
-    padding-bottom: 48px;
-  }
-
-  /* Barre supérieure fixe */
-  .app-bar {
-    position: sticky;
-    top: 0;
-    z-index: 60;
-    background: rgba(255, 255, 255, 0.98);
-    backdrop-filter: blur(8px);
-    border-bottom: 1px solid var(--line);
-    padding: 10px 16px;
-  }
-
-  .app-bar-inner {
-    max-width: 960px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  .brand-mini {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-  }
-
-  .symbol-badge {
-    width: 36px;
-    height: 36px;
-    border-radius: 9px;
-    background: #FFFFFF;
-    border: 1px solid var(--line);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .brand-mini-text {
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--navy);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .offline-pill {
-    display: inline-flex;
-    align-items: center;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--blue-soft);
-    color: var(--blue);
-    border: 1px solid var(--blue-line);
-    white-space: nowrap;
-  }
-
-  .offline-pill.ready {
-    background: var(--green-soft);
-    color: #166534;
-    border-color: #BBF7D0;
-  }
-
-  .bar-actions {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex-shrink: 0;
-  }
-
-  .btn-nav, .btn-download-top {
-    border: 1px solid var(--line);
-    background: #FFFFFF;
-    color: var(--navy);
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 8px 13px;
-    border-radius: 8px;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-
-  .btn-download-top {
-    background: var(--orange);
-    border-color: var(--orange);
-    color: #FFFFFF;
-  }
-
-  /* Sommaire en superposition */
-  .toc-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 54;
-    background: rgba(14, 26, 77, 0.35);
-  }
-  .toc-backdrop.open { display: block; }
-
-  .toc-drawer {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 58;
-    background: #FFFFFF;
-    border-top: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    box-shadow: 0 22px 48px rgba(14, 26, 77, 0.18);
-    padding: 16px;
-    max-height: calc(100vh - 64px);
-    overflow-y: auto;
-  }
-
-  .toc-drawer.open { display: block; }
-
-  .toc-grid {
-    max-width: 960px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-    gap: 8px;
-  }
-
-  .toc-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--navy);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .toc-link:hover { border-color: var(--blue); background: var(--blue-soft); }
-
-  .toc-num {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--blue);
-    color: #FFFFFF;
-    font-size: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  /* Fenêtre de téléchargement sur l'écran d'accueil */
-  .download-modal-backdrop {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    background: rgba(14, 26, 77, 0.55);
-    align-items: flex-end;
-    justify-content: center;
-    padding: 16px;
-  }
-
-  .download-modal-backdrop.open { display: flex; }
-
-  .download-modal {
-    width: 100%;
-    max-width: 450px;
-    background: #FFFFFF;
-    border-radius: 18px;
-    padding: 24px 22px 22px;
-    box-shadow: 0 24px 60px rgba(14, 26, 77, 0.28);
-    animation: slideUp 0.22s ease-out;
-  }
-
-  @keyframes slideUp {
-    from { transform: translateY(24px); opacity: 0; }
-    to { transform: translateY(0); opacity: 1; }
-  }
-
-  .modal-head {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin-bottom: 12px;
-  }
-
-  .modal-symbol {
-    width: 52px;
-    height: 52px;
-    border-radius: 13px;
-    background: #FFFFFF;
-    border: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .modal-head h3 { font-size: 17px; line-height: 1.25; color: var(--navy); }
-  .modal-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
-
-  .modal-desc { font-size: 14px; color: var(--ink); margin-bottom: 14px; line-height: 1.5; }
-
-  .manual-steps {
-    display: none;
-    background: var(--blue-soft);
-    border: 1px solid var(--blue-line);
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 13px;
-    color: var(--navy);
-    margin-bottom: 16px;
-  }
-  .manual-steps ol { padding-left: 18px; margin-top: 6px; }
-  .manual-steps li { margin-bottom: 4px; }
-
-  .modal-btns { display: flex; gap: 10px; }
-  .modal-btns button {
-    flex: 1;
-    border-radius: 10px;
-    padding: 12px 14px;
-    font-size: 14px;
-    font-weight: 700;
-    cursor: pointer;
-    border: none;
-  }
-  .btn-later { background: #F1F5F9; color: var(--muted); }
-  .btn-save-app { background: var(--orange); color: #FFFFFF; }
-
-  /* Conteneur du guide */
-  .container {
-    max-width: 860px;
-    margin: 22px auto 0;
-    padding: 0 14px;
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-
-  .cover {
-    background: linear-gradient(155deg, var(--navy) 0%, var(--blue) 100%);
-    color: #FFFFFF;
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 18px 45px rgba(14, 26, 77, 0.16);
-  }
-  .cover-main { padding: 34px 28px 28px; }
-  .cover-kicker { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-  .cover h1 { font-size: 32px; line-height: 1.15; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 14px; }
-  .cover h1 span { color: var(--orange); }
-  .cover-sub { font-size: 15px; color: #DCE8FC; max-width: 580px; margin-bottom: 20px; }
-
-  .cover-meta {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    border-radius: 12px;
-    padding: 14px 16px;
-    margin-top: 18px;
-    font-size: 12.5px;
-  }
-  .cover-meta small { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #93C5FD; margin-bottom: 2px; }
-
-  .cover-stripe { display: grid; grid-template-columns: repeat(4, 1fr); height: 6px; }
-  .cover-stripe div:nth-child(1) { background: var(--orange); }
-  .cover-stripe div:nth-child(2) { background: var(--gold); }
-  .cover-stripe div:nth-child(3) { background: var(--blue); }
-  .cover-stripe div:nth-child(4) { background: var(--green); }
-
-  .cover-partners {
-    background: #FFFFFF;
-    color: var(--navy);
-    padding: 14px 24px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12.5px;
-    font-weight: 800;
-  }
-
-  .chapter {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
-    overflow: hidden;
-    box-shadow: 0 6px 20px rgba(14, 26, 77, 0.04);
-    scroll-margin-top: 72px;
-  }
-
-  .chapter-banner {
-    background: linear-gradient(135deg, var(--navy) 0%, #0C4DA8 100%);
-    padding: 22px 26px;
-    color: #FFFFFF;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-
-  .chapter-badge {
-    width: 46px;
-    height: 46px;
-    border-radius: 12px;
-    background: #FFFFFF;
-    color: var(--blue);
-    font-size: 20px;
-    font-weight: 900;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .chapter-kicker { font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
-  .chapter-banner h2 { font-size: 21px; line-height: 1.22; font-weight: 800; }
-  .chapter-body { padding: 24px 26px 26px; }
-  .chapter-body p { font-size: 14.5px; margin-bottom: 14px; color: var(--ink); }
-  .chapter-body h3 { font-size: 17px; font-weight: 800; color: var(--navy); margin: 22px 0 10px; padding-left: 11px; border-left: 4px solid var(--orange); }
-  .chapter-body h3:first-child { margin-top: 0; }
-
-  ul.clean { padding-left: 18px; margin-bottom: 14px; }
-  ul.clean li { font-size: 14.5px; margin-bottom: 6px; }
-
-  .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
-  .step { background: #F8FAFE; border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
-  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #FFFFFF; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
-
-  .tag { display: inline-block; background: var(--blue); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
-
-  code { background: #EAF1FC; color: var(--navy); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
-
-  .table-wrap { overflow-x: auto; margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-  th { background: var(--blue); color: #FFFFFF; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 700; }
-  td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
-  tr:nth-child(even) td { background: #F8FAFE; }
-
-  .code-block { background: var(--navy); color: #E2EEFF; border-radius: 12px; overflow: hidden; margin: 12px 0 16px; }
-  .code-head { background: rgba(255, 255, 255, 0.08); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #93C5FD; }
-  .btn-copy { border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
-  .code-block pre { padding: 14px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
-
-  .callout { border-radius: 10px; padding: 12px 15px; margin: 12px 0 16px; font-size: 13.5px; display: flex; align-items: flex-start; gap: 10px; }
-  .callout.warn { background: var(--orange-soft); border: 1px solid #FAD8B8; border-left: 4px solid var(--orange); }
-  .callout.tip  { background: var(--green-soft); border: 1px solid #BBF7D0; border-left: 4px solid var(--green); }
-  .callout.todo { background: var(--blue-soft); border: 1px solid var(--blue-line); border-left: 4px solid var(--blue); }
-  .callout-pill { font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #FFFFFF; flex-shrink: 0; margin-top: 2px; }
-  .callout.warn .callout-pill { background: var(--orange); }
-  .callout.tip  .callout-pill { background: var(--green); }
-  .callout.todo .callout-pill { background: var(--blue); }
-
-  .checkpoint { border: 1.5px solid var(--blue-line); background: #F8FBFF; border-radius: 14px; padding: 18px 20px; margin-top: 20px; }
-  .checkpoint-title { display: inline-block; background: var(--blue); color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
-  .check-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; margin-bottom: 8px; cursor: pointer; }
-  .check-item:last-child { margin-bottom: 0; }
-  .check-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--blue); flex-shrink: 0; }
-  .check-item input:checked + span { text-decoration: line-through; color: var(--muted); }
-
-  .cta-card { background: var(--navy); color: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
-  .cta-card small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
-  .cta-card h4 { font-size: 18px; font-weight: 800; }
-  .btn-cta { display: inline-block; background: var(--orange); color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 800; padding: 11px 20px; border-radius: 999px; white-space: nowrap; }
-
-  .closing { background: linear-gradient(155deg, var(--navy) 0%, var(--blue) 100%); color: #FFFFFF; border-radius: 20px; padding: 36px 26px; text-align: center; }
-  .closing h2 { font-size: 26px; margin-bottom: 8px; }
-  .closing p { color: #DCE8FC; font-size: 14.5px; margin-bottom: 20px; }
-  .closing-card { background: #FFFFFF; color: var(--navy); border-radius: 14px; padding: 18px 22px; max-width: 380px; margin: 0 auto 20px; font-size: 13.5px; line-height: 1.7; }
-
-  @media (max-width: 640px) {
-    .cover h1 { font-size: 26px; }
-    .cover-meta { grid-template-columns: 1fr; }
-    .chapter-banner, .chapter-body { padding-left: 18px; padding-right: 18px; }
-    .offline-pill { display: none; }
-    .brand-mini-text { display: none; }
-  }
+  :root{--navy:#0E1A4D;--blue:#0B5FCB;--blue-soft:#EAF4FF;--blue-line:#C6DAF8;--orange:#FF7300;--orange-soft:#FFF5EC;--gold:#FFB81C;--green:#16A34A;--green-soft:#ECFDF5;--bg:#F3F7FD;--surface:#FFFFFF;--ink:#14203E;--muted:#55658A;--line:#DCE6F5}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.6;padding-bottom:48px}
+  .app-bar{position:sticky;top:0;z-index:60;background:rgba(255,255,255,.98);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 16px}
+  .app-bar-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .brand-mini{display:flex;align-items:center;gap:10px;min-width:0}
+  .symbol-badge{width:36px;height:36px;border-radius:9px;background:#FFF;border:1px solid var(--line);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .brand-mini-text{font-size:14px;font-weight:800;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .offline-pill{display:inline-flex;align-items:center;font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--blue-soft);color:var(--blue);border:1px solid var(--blue-line);white-space:nowrap}
+  .offline-pill.ready{background:var(--green-soft);color:#166534;border-color:#BBF7D0}
+  .bar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+  .btn-nav,.btn-download-top{border:1px solid var(--line);background:#FFF;color:var(--navy);font-size:12.5px;font-weight:700;padding:8px 13px;border-radius:8px;cursor:pointer;white-space:nowrap}
+  .btn-download-top{background:var(--orange);border-color:var(--orange);color:#FFF}
+  .toc-backdrop{display:none;position:fixed;inset:0;z-index:54;background:rgba(14,26,77,.35)}
+  .toc-backdrop.open{display:block}
+  .toc-drawer{display:none;position:absolute;top:100%;left:0;right:0;z-index:58;background:#FFF;border-top:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:0 22px 48px rgba(14,26,77,.18);padding:16px;max-height:calc(100vh - 64px);overflow-y:auto}
+  .toc-drawer.open{display:block}
+  .toc-grid{max-width:960px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:8px}
+  .toc-link{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--navy);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700}
+  .toc-link:hover{border-color:var(--blue);background:var(--blue-soft)}
+  .toc-num{width:24px;height:24px;border-radius:50%;background:var(--blue);color:#FFF;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+  .download-modal-backdrop{display:none;position:fixed;inset:0;z-index:100;background:rgba(14,26,77,.55);align-items:flex-end;justify-content:center;padding:16px}
+  .download-modal-backdrop.open{display:flex}
+  .download-modal{width:100%;max-width:450px;background:#FFF;border-radius:18px;padding:24px 22px 22px;box-shadow:0 24px 60px rgba(14,26,77,.28);animation:slideUp .22s ease-out}
+  @keyframes slideUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-head{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+  .modal-symbol{width:52px;height:52px;border-radius:13px;background:#FFF;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .modal-head h3{font-size:17px;line-height:1.25;color:var(--navy)}
+  .modal-head p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .modal-desc{font-size:14px;color:var(--ink);margin-bottom:14px;line-height:1.5}
+  .manual-steps{display:none;background:var(--green-soft);border:1px solid #BBF7D0;border-radius:10px;padding:12px 14px;font-size:13px;color:#14532D;margin-bottom:16px;line-height:1.55}
+  .modal-btns{display:flex;gap:10px}
+  .modal-btns button{flex:1;border-radius:10px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;border:none}
+  .btn-later{background:#F1F5F9;color:var(--muted)}
+  .btn-later.understood{background:var(--navy);color:#FFF}
+  .btn-save-app{background:var(--orange);color:#FFF}
+  .container{max-width:860px;margin:22px auto 0;padding:0 14px;display:flex;flex-direction:column;gap:22px}
+  .cover{background:linear-gradient(155deg,var(--navy) 0%,var(--blue) 100%);color:#FFF;border-radius:20px;overflow:hidden;box-shadow:0 18px 45px rgba(14,26,77,.16)}
+  .cover-main{padding:34px 28px 28px}
+  .cover-kicker{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+  .cover h1{font-size:32px;line-height:1.15;font-weight:900;letter-spacing:-.5px;margin-bottom:14px}
+  .cover h1 span{color:var(--orange)}
+  .cover-sub{font-size:15px;color:#DCE8FC;max-width:580px;margin-bottom:20px}
+  .cover-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:14px 16px;margin-top:18px;font-size:12.5px}
+  .cover-meta small{display:block;font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:#93C5FD;margin-bottom:2px}
+  .cover-stripe{display:grid;grid-template-columns:repeat(4,1fr);height:6px}
+  .cover-stripe div:nth-child(1){background:var(--orange)}
+  .cover-stripe div:nth-child(2){background:var(--gold)}
+  .cover-stripe div:nth-child(3){background:var(--blue)}
+  .cover-stripe div:nth-child(4){background:var(--green)}
+  .cover-partners{background:#FFF;color:var(--navy);padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:800}
+  .chapter{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 6px 20px rgba(14,26,77,.04);scroll-margin-top:72px}
+  .chapter-banner{background:linear-gradient(135deg,var(--navy) 0%,#0C4DA8 100%);padding:22px 26px;color:#FFF;display:flex;align-items:center;gap:16px}
+  .chapter-badge{width:46px;height:46px;border-radius:12px;background:#FFF;color:var(--blue);font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .chapter-kicker{font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+  .chapter-banner h2{font-size:21px;line-height:1.22;font-weight:800}
+  .chapter-body{padding:24px 26px 26px}
+  .chapter-body p{font-size:14.5px;margin-bottom:14px;color:var(--ink)}
+  .chapter-body h3{font-size:17px;font-weight:800;color:var(--navy);margin:22px 0 10px;padding-left:11px;border-left:4px solid var(--orange)}
+  .chapter-body h3:first-child{margin-top:0}
+  ul.clean{padding-left:18px;margin-bottom:14px}
+  ul.clean li{font-size:14.5px;margin-bottom:6px}
+  .steps{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+  .step{background:#F8FAFE;border:1px solid var(--line);border-radius:10px;padding:10px 13px;display:flex;align-items:flex-start;gap:10px;font-size:14px}
+  .step-num{width:22px;height:22px;border-radius:50%;background:var(--blue);color:#FFF;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px}
+  .tag{display:inline-block;background:var(--blue);color:#FFF;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px}
+  code{background:#EAF1FC;color:var(--navy);padding:2px 6px;border-radius:5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px}
+  .table-wrap{overflow-x:auto;margin:10px 0 16px;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{background:var(--blue);color:#FFF;text-align:left;padding:10px 12px;font-size:12px;font-weight:700}
+  td{padding:10px 12px;border-top:1px solid var(--line);vertical-align:top}
+  tr:nth-child(even) td{background:#F8FAFE}
+  .code-block{background:var(--navy);color:#E2EEFF;border-radius:12px;overflow:hidden;margin:12px 0 16px}
+  .code-head{background:rgba(255,255,255,.08);padding:8px 14px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase;color:#93C5FD}
+  .btn-copy{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#FFF;font-size:11px;font-weight:700;padding:4px 10px;border-radius:6px;cursor:pointer}
+  .code-block pre{padding:14px 16px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .callout{border-radius:10px;padding:12px 15px;margin:12px 0 16px;font-size:13.5px;display:flex;align-items:flex-start;gap:10px}
+  .callout.warn{background:var(--orange-soft);border:1px solid #FAD8B8;border-left:4px solid var(--orange)}
+  .callout.tip{background:var(--green-soft);border:1px solid #BBF7D0;border-left:4px solid var(--green)}
+  .callout.todo{background:var(--blue-soft);border:1px solid var(--blue-line);border-left:4px solid var(--blue)}
+  .callout-pill{font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:#FFF;flex-shrink:0;margin-top:2px}
+  .callout.warn .callout-pill{background:var(--orange)}
+  .callout.tip .callout-pill{background:var(--green)}
+  .callout.todo .callout-pill{background:var(--blue)}
+  .checkpoint{border:1.5px solid var(--blue-line);background:#F8FBFF;border-radius:14px;padding:18px 20px;margin-top:20px}
+  .checkpoint-title{display:inline-block;background:var(--blue);color:#FFF;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 12px;border-radius:999px;margin-bottom:12px}
+  .check-item{display:flex;align-items:flex-start;gap:10px;font-size:14px;margin-bottom:8px;cursor:pointer}
+  .check-item:last-child{margin-bottom:0}
+  .check-item input{margin-top:4px;width:16px;height:16px;accent-color:var(--blue);flex-shrink:0}
+  .check-item input:checked+span{text-decoration:line-through;color:var(--muted)}
+  .cta-card{background:var(--navy);color:#FFF;border-radius:16px;padding:22px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px}
+  .cta-card small{display:block;font-size:10.5px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:3px}
+  .cta-card h4{font-size:18px;font-weight:800}
+  .btn-cta{display:inline-block;background:var(--orange);color:#FFF;text-decoration:none;font-size:14px;font-weight:800;padding:11px 20px;border-radius:999px;white-space:nowrap}
+  .closing{background:linear-gradient(155deg,var(--navy) 0%,var(--blue) 100%);color:#FFF;border-radius:20px;padding:36px 26px;text-align:center}
+  .closing h2{font-size:26px;margin-bottom:8px}
+  .closing p{color:#DCE8FC;font-size:14.5px;margin-bottom:20px}
+  .closing-card{background:#FFF;color:var(--navy);border-radius:14px;padding:18px 22px;max-width:380px;margin:0 auto 20px;font-size:13.5px;line-height:1.7}
+  @media(max-width:640px){.cover h1{font-size:26px}.cover-meta{grid-template-columns:1fr}.chapter-banner,.chapter-body{padding-left:18px;padding-right:18px}.offline-pill,.brand-mini-text{display:none}}
 </style>
 </head>
 <body>
 
-  <div class="toc-backdrop" id="tocBackdrop"></div>
+<div class="toc-backdrop" id="tocBackdrop"></div>
 
-  <!-- Barre supérieure fixe -->
-  <header class="app-bar">
-    <div class="app-bar-inner">
-      <div class="brand-mini">
-        <!-- Symbole hexagonal vectoriel net (ne s'écrase jamais) -->
-        <div class="symbol-badge" aria-label="Symbole IMIS Afrika">
-          <svg width="24" height="24" viewBox="0 0 100 100">
-            <polygon points="58,18 85,33 85,67 58,82 31,67 31,33" fill="#FED7AA"/>
-            <polygon points="44,16 73,32 73,68 44,84 15,68 15,32" fill="#E84E0F"/>
-            <polygon points="44,33 58,41 58,59 44,67 30,59 30,41" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div class="brand-mini-text">Guide Portfolio IA</div>
-        <span class="offline-pill" id="offlineStatus">Mise en cache...</span>
+<header class="app-bar">
+  <div class="app-bar-inner">
+    <div class="brand-mini">
+      <div class="symbol-badge" aria-label="Symbole IMIS Afrika">
+        <svg width="24" height="24" viewBox="0 0 100 100">
+          <polygon points="58,18 85,33 85,67 58,82 31,67 31,33" fill="#FED7AA"/>
+          <polygon points="44,16 73,32 73,68 44,84 15,68 15,32" fill="#E84E0F"/>
+          <polygon points="44,33 58,41 58,59 44,67 30,59 30,41" fill="#FFFFFF"/>
+        </svg>
       </div>
-      <div class="bar-actions">
-        <button type="button" class="btn-download-top" id="topDownloadBtn">Télécharger</button>
-        <button type="button" class="btn-nav" id="tocToggleBtn">Sommaire</button>
-      </div>
+      <div class="brand-mini-text">Guide Portfolio IA</div>
+      <span class="offline-pill" id="offlineStatus">Mise en cache...</span>
     </div>
-
-    <!-- Sommaire superposé -->
-    <nav class="toc-drawer" id="tocDrawer">
-      <div class="toc-grid">
-        <a href="#intro" class="toc-link"><span class="toc-num">&bull;</span> Introduction</a>
-        <a href="#p1" class="toc-link"><span class="toc-num">1</span> Les bases à connaître</a>
-        <a href="#p2" class="toc-link"><span class="toc-num">2</span> Prendre en main Google AI Studio</a>
-        <a href="#p3" class="toc-link"><span class="toc-num">3</span> Bien remplir les instructions</a>
-        <a href="#p4" class="toc-link"><span class="toc-num">4</span> Choisir les bons outils</a>
-        <a href="#p5" class="toc-link"><span class="toc-num">5</span> Construire ton portfolio</a>
-        <a href="#p6" class="toc-link"><span class="toc-num">6</span> GitHub et mise en ligne</a>
-        <a href="#annexe" class="toc-link"><span class="toc-num">+</span> Aide-mémoire &amp; dépannage</a>
-      </div>
-    </nav>
-  </header>
-
-  <!-- Fenêtre proposant de télécharger le guide sur l'écran d'accueil -->
-  <div class="download-modal-backdrop" id="downloadBackdrop">
-    <div class="download-modal">
-      <div class="modal-head">
-        <div class="modal-symbol">
-          <svg width="34" height="34" viewBox="0 0 100 100">
-            <polygon points="58,18 85,33 85,67 58,82 31,67 31,33" fill="#FED7AA"/>
-            <polygon points="44,16 73,32 73,68 44,84 15,68 15,32" fill="#E84E0F"/>
-            <polygon points="44,33 58,41 58,59 44,67 30,59 30,41" fill="#FFFFFF"/>
-          </svg>
-        </div>
-        <div>
-          <h3>Télécharger ce guide</h3>
-          <p>Accès hors ligne sur ton écran d'accueil</p>
-        </div>
-      </div>
-      <p class="modal-desc">
-        Enregistre ce guide sur ton téléphone ou ton ordinateur pour l'ouvrir à tout moment, même sans connexion internet.
-      </p>
-      <div class="manual-steps" id="manualSteps"></div>
-      <div class="modal-btns">
-        <button type="button" class="btn-later" id="dismissDownloadBtn">Plus tard</button>
-        <button type="button" class="btn-save-app" id="confirmDownloadBtn">Télécharger</button>
-      </div>
+    <div class="bar-actions">
+      <button type="button" class="btn-download-top" id="topDownloadBtn">Télécharger</button>
+      <button type="button" class="btn-nav" id="tocToggleBtn">Sommaire</button>
     </div>
   </div>
 
-  <!-- CONTENU COMPLET DU GUIDE -->
-  <main class="container">
-
-    <!-- COUVERTURE -->
-    <section class="cover">
-      <div class="cover-main">
-        <div class="cover-kicker">Formation organisée par l'ONG HLEMI &middot; Guide pas à pas</div>
-        <h1>Créer et publier son <span>site portfolio</span> avec l'IA</h1>
-        <p class="cover-sub">De Google AI Studio à la mise en ligne sur GitHub : un guide pour débutants, étape par étape.</p>
-        <a href="./index.html" class="btn-cta">Pour une formation certifiante, clique ICI &rarr;</a>
-        <div class="cover-meta">
-          <div><small>Formation</small>Initiation à la création de site web portfolio par l'IA</div>
-          <div><small>Date</small>5 décembre 2026</div>
-          <div><small>Lieu</small>Bibliothèque SRTB-Benin Excellence, Cotonou</div>
-        </div>
-      </div>
-      <div class="cover-stripe"><div></div><div></div><div></div><div></div></div>
-      <div class="cover-partners">
-        <span>AVEC NOS PARTENAIRES</span>
-        <span>ONG HLEMI &middot; IMIS AFRIKA &middot; SRTB &middot; BENIN EXCELLENCE</span>
-      </div>
-    </section>
-
-    <!-- INTRODUCTION -->
-    <section class="chapter" id="intro">
-      <div class="chapter-banner">
-        <div class="chapter-badge">&bull;</div>
-        <div><div class="chapter-kicker">Pour commencer</div><h2>Introduction</h2></div>
-      </div>
-      <div class="chapter-body">
-        <p>Ce guide te permet de créer ton site portfolio avec l'aide de l'IA, puis de le mettre en ligne, même si tu n'as jamais écrit une ligne de code.</p>
-        <p>Il prolonge la formation « Initiation à la création de site web portfolio par l'IA », organisée par l'ONG HLEMI avec IMIS Afrika, SRTB et Benin Excellence, le 5 décembre 2026 à la Bibliothèque SRTB-Benin Excellence de Cotonou. Pendant la formation, on a vu pourquoi avoir un site, comment il fonctionne et comment parler à une IA. Ici, tu refais le chemin à ton rythme, étape par étape.</p>
-
-        <h3>Ce que tu auras à la fin</h3>
-        <ul class="clean">
-          <li>un portfolio avec quatre sections : accueil, à propos, projets, contact ;</li>
-          <li>ses fichiers, que tu comprends assez pour corriger un texte ;</li>
-          <li>une adresse en ligne gratuite du type <code>ton-nom.github.io</code>, que tu peux envoyer à un recruteur ou à un client.</li>
-        </ul>
-
-        <h3>Ce dont tu as besoin</h3>
-        <ul class="clean">
-          <li>un ordinateur (un téléphone permet de suivre, mais c'est moins confortable) ;</li>
-          <li>une connexion internet ;</li>
-          <li>un compte Google, pour Google AI Studio ;</li>
-          <li>une adresse e-mail, pour créer ton compte GitHub ;</li>
-          <li>environ trois heures, que tu peux répartir sur plusieurs jours.</li>
-        </ul>
-
-        <h3>Comment utiliser ce guide</h3>
-        <p>Suis les parties dans l'ordre. Chacune se termine par un point de contrôle : si tu ne peux pas le cocher, relis la partie avant de continuer.</p>
-        <ul class="clean">
-          <li><strong>À faire :</strong> une action à réaliser toi-même.</li>
-          <li><strong>Astuce :</strong> un conseil qui te fait gagner du temps.</li>
-          <li><strong>Attention :</strong> une erreur fréquente à éviter.</li>
-        </ul>
-        <p>Les boutons et les menus des outils en ligne changent de temps en temps. Si un nom ne correspond pas exactement à ton écran, cherche l'option qui lui ressemble : le principe reste le même.</p>
-      </div>
-    </section>
-
-    <!-- PARTIE 1 -->
-    <section class="chapter" id="p1">
-      <div class="chapter-banner">
-        <div class="chapter-badge">1</div>
-        <div><div class="chapter-kicker">Partie 1</div><h2>Les bases à connaître</h2></div>
-      </div>
-      <div class="chapter-body">
-        <p>Un site portfolio est une page web qui présente qui tu es, ce que tu sais faire et comment te contacter. Cette partie rappelle le minimum à comprendre pour guider l'IA et vérifier son travail.</p>
-
-        <h3>Portfolio ou site d'entreprise ?</h3>
-        <p>La méthode est la même, seul le contenu change.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th></th><th>Portfolio</th><th>Site d'entreprise</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Pour qui</strong></td><td>Étudiants, freelances, créatifs, chercheurs d'emploi</td><td>Commerces, associations, PME, ONG</td></tr>
-              <tr><td><strong>Sections habituelles</strong></td><td>Accueil, À propos, Projets, Contact</td><td>Accueil, Services, À propos, Contact</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Ce guide suit le portfolio. Si tu as une activité, remplace « Projets » par « Services » et garde le reste.</p>
-
-        <h3>Comment fonctionne un site web</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Tu as une idée : « je veux présenter mon activité ».</span></div>
-          <div class="step"><span class="step-num">2</span><span>Tu crées des fichiers : HTML, CSS, JavaScript et des images.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Un navigateur, comme Chrome, lit ces fichiers et affiche le site.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Un visiteur lit, clique et te contacte.</span></div>
-        </div>
-        <p>Un portfolio n'a besoin que de la partie que le visiteur voit (le <em>front-end</em>). La partie en coulisses (comptes, paiements, bases de données) n'est pas nécessaire ici.</p>
-
-        <h3>Les trois langages</h3>
-        <p>Imagine une maison.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Langage</th><th>Rôle</th><th>Dans la maison</th><th>Exemples</th></tr></thead>
-            <tbody>
-              <tr><td><strong>HTML</strong></td><td>Le squelette : ce qu'il y a sur la page</td><td>Les murs</td><td>Titres, textes, images, boutons</td></tr>
-              <tr><td><strong>CSS</strong></td><td>L'apparence : à quoi ça ressemble</td><td>La peinture</td><td>Couleurs, tailles, mise en page</td></tr>
-              <tr><td><strong>JavaScript</strong></td><td>Les actions : ce qui se passe au clic</td><td>L'électricité</td><td>Menus, formulaires, animations</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Lire une balise HTML</h3>
-        <p>Le HTML s'écrit avec des balises. Voici trois lignes :</p>
-        <div class="code-block">
-          <div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div>
-          <pre>&lt;h1&gt;Bienvenue&lt;/h1&gt;
-&lt;a href="monsite.com"&gt;Me contacter&lt;/a&gt;
-&lt;button class="bouton"&gt;Go&lt;/button&gt;</pre>
-        </div>
-        <ul class="clean">
-          <li>Les chevrons <code>&lt; &gt;</code> servent à écrire une balise.</li>
-          <li>Le slash <code>/</code> ferme la balise : <code>&lt;/h1&gt;</code>.</li>
-          <li>Un attribut (<code>href</code>, <code>src</code>, <code>alt</code>) ajoute une information.</li>
-          <li>Une classe (<code>class="bouton"</code>) est une étiquette que le CSS utilise pour mettre en forme.</li>
-        </ul>
-        <p>Retiens surtout ceci : le texte visible se trouve <strong>entre</strong> les balises. C'est lui que tu pourras modifier toi-même, sans toucher aux chevrons.</p>
-
-        <h3>Les fichiers et leurs extensions</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Extension</th><th>Contenu</th></tr></thead>
-            <tbody>
-              <tr><td><code>.html</code></td><td>La structure de la page</td></tr>
-              <tr><td><code>.css</code></td><td>Le design et les couleurs</td></tr>
-              <tr><td><code>.js</code></td><td>Les interactions</td></tr>
-              <tr><td><code>.json</code></td><td>Des données et des réglages</td></tr>
-              <tr><td><code>.md</code></td><td>La documentation</td></tr>
-              <tr><td><code>.png</code>, <code>.jpg</code></td><td>Les images</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div>donne à tes fichiers des noms simples, en minuscules, sans espaces ni accents. <code>a-propos.html</code> fonctionne ; <code>Ma Page Été.html</code> risque de poser problème en ligne.</div>
-        </div>
-
-        <h3>Le bon réflexe avec l'IA</h3>
-        <p>L'IA est ton assistant, pas ton cerveau. Elle écrit vite, mais elle peut se tromper. Ton rôle tient en quatre verbes :</p>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span><span class="tag">Guider</span> : tu dis clairement ce que tu veux.</span></div>
-          <div class="step"><span class="step-num">2</span><span><span class="tag">Vérifier</span> : tu lis ce qu'elle propose.</span></div>
-          <div class="step"><span class="step-num">3</span><span><span class="tag">Tester</span> : tu ouvres la page dans Chrome après chaque changement.</span></div>
-          <div class="step"><span class="step-num">4</span><span><span class="tag">Corriger</span> : tu lui décris ce qui ne va pas.</span></div>
-        </div>
-
-        <div class="checkpoint">
-          <div class="checkpoint-title">Point de contrôle</div>
-          <label class="check-item"><input type="checkbox" data-check="p1_1"><span>Je peux expliquer en une phrase ce que font le HTML, le CSS et le JavaScript.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p1_2"><span>Je sais où se trouve le texte visible dans une balise.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p1_3"><span>Je sais pourquoi mes fichiers portent des noms simples en minuscules.</span></label>
-        </div>
-      </div>
-    </section>
-
-    <div class="cta-card">
-      <div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div>
-      <a href="./index.html" class="btn-cta">Clique ICI &rarr;</a>
+  <nav class="toc-drawer" id="tocDrawer">
+    <div class="toc-grid">
+      <a href="#intro" class="toc-link"><span class="toc-num">&bull;</span> Introduction</a>
+      <a href="#p1" class="toc-link"><span class="toc-num">1</span> Les bases à connaître</a>
+      <a href="#p2" class="toc-link"><span class="toc-num">2</span> Prendre en main Google AI Studio</a>
+      <a href="#p3" class="toc-link"><span class="toc-num">3</span> Bien remplir les instructions</a>
+      <a href="#p4" class="toc-link"><span class="toc-num">4</span> Choisir les bons outils</a>
+      <a href="#p5" class="toc-link"><span class="toc-num">5</span> Construire ton portfolio</a>
+      <a href="#p6" class="toc-link"><span class="toc-num">6</span> GitHub et mise en ligne</a>
+      <a href="#annexe" class="toc-link"><span class="toc-num">+</span> Aide-mémoire &amp; dépannage</a>
     </div>
+  </nav>
+</header>
 
-    <!-- PARTIE 2 -->
-    <section class="chapter" id="p2">
-      <div class="chapter-banner">
-        <div class="chapter-badge">2</div>
-        <div><div class="chapter-kicker">Partie 2</div><h2>Prendre en main Google AI Studio</h2></div>
+<div class="download-modal-backdrop" id="downloadBackdrop">
+  <div class="download-modal">
+    <div class="modal-head">
+      <div class="modal-symbol">
+        <svg width="34" height="34" viewBox="0 0 100 100">
+          <polygon points="58,18 85,33 85,67 58,82 31,67 31,33" fill="#FED7AA"/>
+          <polygon points="44,16 73,32 73,68 44,84 15,68 15,32" fill="#E84E0F"/>
+          <polygon points="44,33 58,41 58,59 44,67 30,59 30,41" fill="#FFFFFF"/>
+        </svg>
       </div>
-      <div class="chapter-body">
-        <p>Google AI Studio est un site gratuit de Google où tu discutes avec les modèles Gemini. Tu y décris ton site, et l'IA écrit le code. Son avantage pour toi : tu peux régler précisément comment l'IA se comporte, grâce aux <strong>instructions</strong> (partie 3) et aux <strong>outils</strong> (partie 4).</p>
-
-        <h3>Deux façons de travailler</h3>
-        <p>AI Studio propose plusieurs espaces. Deux t'intéressent :</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th></th><th>Chat</th><th>Build</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Principe</strong></td><td>Tu discutes, l'IA te rend du code que tu copies</td><td>Tu décris une application, l'IA la construit et l'affiche en direct</td></tr>
-              <tr><td><strong>Ce que tu obtiens</strong></td><td>Le code de tes fichiers, dans la conversation</td><td>Un projet complet avec un aperçu à droite</td></tr>
-              <tr><td><strong>Réglages</strong></td><td>Instructions, outils et modèle dans un panneau de réglages</td><td>Réglages du projet, dont les instructions</td></tr>
-              <tr><td><strong>Pour ce guide</strong></td><td><strong>Chemin principal</strong></td><td>Option pour visualiser plus vite</td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Ce guide suit le <strong>Chat</strong>, parce qu'il te donne trois fichiers simples (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>) que tu comprends, que tu contrôles et que GitHub peut publier tels quels. Le mode Build crée par défaut un projet plus complexe, avec React et un serveur, qui ne se publie pas directement sur GitHub Pages. Tu peux l'utiliser pour explorer des idées, puis revenir au Chat pour le site final.</p>
-
-        <h3>Ouvrir AI Studio et créer ta première conversation</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span><span class="tag">À faire</span> : ouvre Chrome et va sur <code>aistudio.google.com</code>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Connecte-toi avec ton compte Google. Accepte les conditions d'utilisation si on te les demande.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Repère le menu à gauche : il te permet de passer d'un espace à l'autre (Chat, Build, etc.).</span></div>
-          <div class="step"><span class="step-num">4</span><span>Ouvre un nouveau <span class="tag">Chat</span>.</span></div>
-          <div class="step"><span class="step-num">5</span><span>Au centre, tu vois la zone où tu tapes tes messages ; sur le côté droit, un panneau de <span class="tag">réglages</span> (modèle, instructions, outils).</span></div>
-        </div>
-        <div class="callout tip">
-          <span class="callout-pill">Astuce</span>
-          <div>si le panneau de réglages est caché, cherche l'icône de réglages (une roue ou des curseurs) en haut à droite.</div>
-        </div>
-
-        <h3>Choisir un modèle</h3>
-        <p>Dans les réglages, un menu te permet de choisir le modèle Gemini.</p>
-        <ul class="clean">
-          <li>Prends un modèle de la famille <strong>Pro</strong> pour écrire du code soigné.</li>
-          <li>Un modèle <strong>Flash</strong> répond plus vite : pratique pour de petites corrections.</li>
-          <li>En cas de doute, garde celui qui est proposé par défaut : il est choisi pour bien convenir à la plupart des tâches.</li>
-        </ul>
-
-        <h3>Où s'écrivent les choses</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Zone</th><th>Ce que tu y mets</th><th>Quand</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Instructions (réglages)</strong></td><td>Les règles permanentes : qui est l'IA, qui tu es, comment elle doit répondre</td><td>Une fois, au début</td></tr>
-              <tr><td><strong>Message dans le chat</strong></td><td>La demande du moment : « crée l'accueil », « change la couleur »</td><td>À chaque étape</td></tr>
-              <tr><td><strong>Outils (réglages)</strong></td><td>Les capacités en plus, par exemple lire une page web</td><td>Selon le besoin</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Quelques précautions</h3>
-        <ul class="clean">
-          <li><strong>Attention :</strong> ne colle jamais de mot de passe, de pièce d'identité ni de clé secrète dans la conversation.</li>
-          <li>Ne mets dans ton portfolio que ce que tu acceptes de rendre public : une fois en ligne, tout le monde peut le lire. Pour le contact, un e-mail et un lien LinkedIn suffisent.</li>
-          <li>Les services gratuits ont des limites d'utilisation. Si l'IA te dit que tu as atteint la limite, attends un peu ou reprends plus tard.</li>
-        </ul>
-
-        <div class="checkpoint">
-          <div class="checkpoint-title">Point de contrôle</div>
-          <label class="check-item"><input type="checkbox" data-check="p2_1"><span>Je suis connecté à AI Studio avec mon compte Google.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p2_2"><span>J'ai ouvert un nouveau Chat.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p2_3"><span>Je sais où se trouvent la zone de message et le panneau de réglages.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p2_4"><span>Je sais la différence entre les instructions et un message.</span></label>
-        </div>
+      <div>
+        <h3>Télécharger ce guide</h3>
+        <p>Accès hors ligne sur ton appareil</p>
       </div>
-    </section>
+    </div>
+    <p class="modal-desc">Enregistre ce guide sur ton téléphone ou ton ordinateur pour le consulter à tout moment, même sans connexion internet.</p>
+    <div class="manual-steps" id="manualSteps"></div>
+    <div class="modal-btns">
+      <button type="button" class="btn-later" id="dismissDownloadBtn">Plus tard</button>
+      <button type="button" class="btn-save-app" id="confirmDownloadBtn">Télécharger</button>
+    </div>
+  </div>
+</div>
 
-    <!-- PARTIE 3 -->
-    <section class="chapter" id="p3">
-      <div class="chapter-banner">
-        <div class="chapter-badge">3</div>
-        <div><div class="chapter-kicker">Partie 3</div><h2>Bien remplir les instructions</h2></div>
+<main class="container">
+
+  <section class="cover">
+    <div class="cover-main">
+      <div class="cover-kicker">Formation organisée par l'ONG HLEMI &middot; Guide pas à pas</div>
+      <h1>Créer et publier son <span>site portfolio</span> avec l'IA</h1>
+      <p class="cover-sub">De Google AI Studio à la mise en ligne sur GitHub : un guide pour débutants, étape par étape.</p>
+      <a href="./index.html" class="btn-cta">Pour une formation certifiante, clique ICI &rarr;</a>
+      <div class="cover-meta">
+        <div><small>Formation</small>Initiation à la création de site web portfolio par l'IA</div>
+        <div><small>Date</small>5 décembre 2026</div>
+        <div><small>Lieu</small>Bibliothèque SRTB-Benin Excellence, Cotonou</div>
       </div>
-      <div class="chapter-body">
-        <p>Les instructions (appelées <em>system instructions</em> dans AI Studio) sont le réglage qui change le plus la qualité des résultats. Tu les écris une seule fois, et l'IA les applique à chaque réponse de la conversation. Sans elles, tu dois répéter « je suis débutant », « fais trois fichiers », « explique-moi » à chaque message.</p>
+    </div>
+    <div class="cover-stripe"><div></div><div></div><div></div><div></div></div>
+    <div class="cover-partners">
+      <span>AVEC NOS PARTENAIRES</span>
+      <span>ONG HLEMI &middot; IMIS AFRIKA &middot; SRTB &middot; BENIN EXCELLENCE</span>
+    </div>
+  </section>
 
-        <h3>Instructions ou message : qui fait quoi ?</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th></th><th>Instructions</th><th>Message</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Contenu</strong></td><td>Les règles qui ne changent pas</td><td>Ce que tu veux maintenant</td></tr>
-              <tr><td><strong>Exemple</strong></td><td>« Livre toujours trois fichiers séparés »</td><td>« Crée la section À propos »</td></tr>
-              <tr><td><strong>Tu les écris</strong></td><td>Une fois</td><td>À chaque étape</td></tr>
-            </tbody>
-          </table>
-        </div>
+  <section class="chapter" id="intro">
+    <div class="chapter-banner"><div class="chapter-badge">&bull;</div><div><div class="chapter-kicker">Pour commencer</div><h2>Introduction</h2></div></div>
+    <div class="chapter-body">
+      <p>Ce guide te permet de créer ton site portfolio avec l'aide de l'IA, puis de le mettre en ligne, même si tu n'as jamais écrit une ligne de code.</p>
+      <p>Il prolonge la formation « Initiation à la création de site web portfolio par l'IA », organisée par l'ONG HLEMI avec IMIS Afrika, SRTB et Benin Excellence, le 5 décembre 2026 à la Bibliothèque SRTB-Benin Excellence de Cotonou. Pendant la formation, on a vu pourquoi avoir un site, comment il fonctionne et comment parler à une IA. Ici, tu refais le chemin à ton rythme, étape par étape.</p>
+      <h3>Ce que tu auras à la fin</h3>
+      <ul class="clean">
+        <li>un portfolio avec quatre sections : accueil, à propos, projets, contact ;</li>
+        <li>ses fichiers, que tu comprends assez pour corriger un texte ;</li>
+        <li>une adresse en ligne gratuite du type <code>ton-nom.github.io</code>, que tu peux envoyer à un recruteur ou à un client.</li>
+      </ul>
+      <h3>Ce dont tu as besoin</h3>
+      <ul class="clean">
+        <li>un ordinateur (un téléphone permet de suivre, mais c'est moins confortable) ;</li>
+        <li>une connexion internet ;</li>
+        <li>un compte Google, pour Google AI Studio ;</li>
+        <li>une adresse e-mail, pour créer ton compte GitHub ;</li>
+        <li>environ trois heures, que tu peux répartir sur plusieurs jours.</li>
+      </ul>
+      <h3>Comment utiliser ce guide</h3>
+      <p>Suis les parties dans l'ordre. Chacune se termine par un point de contrôle : si tu ne peux pas le cocher, relis la partie avant de continuer.</p>
+      <ul class="clean">
+        <li><strong>À faire :</strong> une action à réaliser toi-même.</li>
+        <li><strong>Astuce :</strong> un conseil qui te fait gagner du temps.</li>
+        <li><strong>Attention :</strong> une erreur fréquente à éviter.</li>
+      </ul>
+      <p>Les boutons et les menus des outils en ligne changent de temps en temps. Si un nom ne correspond pas exactement à ton écran, cherche l'option qui lui ressemble : le principe reste le même.</p>
+    </div>
+  </section>
 
-        <h3>Les six éléments d'une bonne instruction</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Élément</th><th>Question à te poser</th><th>Exemple</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Rôle</strong></td><td>Qui doit être l'IA ?</td><td>Un développeur web patient qui enseigne</td></tr>
-              <tr><td><strong>Contexte</strong></td><td>Qui es-tu, quel est ton niveau ?</td><td>Je suis débutant, je suis photographe à Cotonou</td></tr>
-              <tr><td><strong>Objectif</strong></td><td>Que veux-tu obtenir ?</td><td>Un portfolio avec Accueil, À propos, Projets, Contact</td></tr>
-              <tr><td><strong>Contraintes</strong></td><td>Quelles règles ne jamais casser ?</td><td>HTML, CSS, JavaScript simples ; pas de framework</td></tr>
-              <tr><td><strong>Format</strong></td><td>Sous quelle forme veux-tu la réponse ?</td><td>Trois fichiers, le nom du fichier avant chaque code</td></tr>
-              <tr><td><strong>Explication</strong></td><td>Que veux-tu comprendre ?</td><td>Explique en quelques phrases simples ce que tu as fait</td></tr>
-            </tbody>
-          </table>
-        </div>
+  <section class="chapter" id="p1">
+    <div class="chapter-banner"><div class="chapter-badge">1</div><div><div class="chapter-kicker">Partie 1</div><h2>Les bases à connaître</h2></div></div>
+    <div class="chapter-body">
+      <p>Un site portfolio est une page web qui présente qui tu es, ce que tu sais faire et comment te contacter. Cette partie rappelle le minimum à comprendre pour guider l'IA et vérifier son travail.</p>
+      <h3>Portfolio ou site d'entreprise ?</h3>
+      <p>La méthode est la même, seul le contenu change.</p>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Portfolio</th><th>Site d'entreprise</th></tr></thead><tbody>
+        <tr><td><strong>Pour qui</strong></td><td>Étudiants, freelances, créatifs, chercheurs d'emploi</td><td>Commerces, associations, PME, ONG</td></tr>
+        <tr><td><strong>Sections habituelles</strong></td><td>Accueil, À propos, Projets, Contact</td><td>Accueil, Services, À propos, Contact</td></tr>
+      </tbody></table></div>
+      <p>Ce guide suit le portfolio. Si tu as une activité, remplace « Projets » par « Services » et garde le reste.</p>
+      <h3>Comment fonctionne un site web</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Tu as une idée : « je veux présenter mon activité ».</span></div>
+        <div class="step"><span class="step-num">2</span><span>Tu crées des fichiers : HTML, CSS, JavaScript et des images.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Un navigateur, comme Chrome, lit ces fichiers et affiche le site.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Un visiteur lit, clique et te contacte.</span></div>
+      </div>
+      <p>Un portfolio n'a besoin que de la partie que le visiteur voit (le <em>front-end</em>). La partie en coulisses (comptes, paiements, bases de données) n'est pas nécessaire ici.</p>
+      <h3>Les trois langages</h3>
+      <p>Imagine une maison.</p>
+      <div class="table-wrap"><table><thead><tr><th>Langage</th><th>Rôle</th><th>Dans la maison</th><th>Exemples</th></tr></thead><tbody>
+        <tr><td><strong>HTML</strong></td><td>Le squelette : ce qu'il y a sur la page</td><td>Les murs</td><td>Titres, textes, images, boutons</td></tr>
+        <tr><td><strong>CSS</strong></td><td>L'apparence : à quoi ça ressemble</td><td>La peinture</td><td>Couleurs, tailles, mise en page</td></tr>
+        <tr><td><strong>JavaScript</strong></td><td>Les actions : ce qui se passe au clic</td><td>L'électricité</td><td>Menus, formulaires, animations</td></tr>
+      </tbody></table></div>
+      <h3>Lire une balise HTML</h3>
+      <p>Le HTML s'écrit avec des balises. Voici trois lignes :</p>
+      <div class="code-block"><div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div><pre>&lt;h1&gt;Bienvenue&lt;/h1&gt;
+&lt;a href="monsite.com"&gt;Me contacter&lt;/a&gt;
+&lt;button class="bouton"&gt;Go&lt;/button&gt;</pre></div>
+      <ul class="clean">
+        <li>Les chevrons <code>&lt; &gt;</code> servent à écrire une balise.</li>
+        <li>Le slash <code>/</code> ferme la balise : <code>&lt;/h1&gt;</code>.</li>
+        <li>Un attribut (<code>href</code>, <code>src</code>, <code>alt</code>) ajoute une information.</li>
+        <li>Une classe (<code>class="bouton"</code>) est une étiquette que le CSS utilise pour mettre en forme.</li>
+      </ul>
+      <p>Retiens surtout ceci : le texte visible se trouve <strong>entre</strong> les balises. C'est lui que tu pourras modifier toi-même, sans toucher aux chevrons.</p>
+      <h3>Les fichiers et leurs extensions</h3>
+      <div class="table-wrap"><table><thead><tr><th>Extension</th><th>Contenu</th></tr></thead><tbody>
+        <tr><td><code>.html</code></td><td>La structure de la page</td></tr>
+        <tr><td><code>.css</code></td><td>Le design et les couleurs</td></tr>
+        <tr><td><code>.js</code></td><td>Les interactions</td></tr>
+        <tr><td><code>.json</code></td><td>Des données et des réglages</td></tr>
+        <tr><td><code>.md</code></td><td>La documentation</td></tr>
+        <tr><td><code>.png</code>, <code>.jpg</code></td><td>Les images</td></tr>
+      </tbody></table></div>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div>donne à tes fichiers des noms simples, en minuscules, sans espaces ni accents. <code>a-propos.html</code> fonctionne ; <code>Ma Page Été.html</code> risque de poser problème en ligne.</div></div>
+      <h3>Le bon réflexe avec l'IA</h3>
+      <p>L'IA est ton assistant, pas ton cerveau. Elle écrit vite, mais elle peut se tromper. Ton rôle tient en quatre verbes :</p>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span><span class="tag">Guider</span> : tu dis clairement ce que tu veux.</span></div>
+        <div class="step"><span class="step-num">2</span><span><span class="tag">Vérifier</span> : tu lis ce qu'elle propose.</span></div>
+        <div class="step"><span class="step-num">3</span><span><span class="tag">Tester</span> : tu ouvres la page dans Chrome après chaque changement.</span></div>
+        <div class="step"><span class="step-num">4</span><span><span class="tag">Corriger</span> : tu lui décris ce qui ne va pas.</span></div>
+      </div>
+      <div class="checkpoint">
+        <div class="checkpoint-title">Point de contrôle</div>
+        <label class="check-item"><input type="checkbox" data-check="p1_1"><span>Je peux expliquer en une phrase ce que font le HTML, le CSS et le JavaScript.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p1_2"><span>Je sais où se trouve le texte visible dans une balise.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p1_3"><span>Je sais pourquoi mes fichiers portent des noms simples en minuscules.</span></label>
+      </div>
+    </div>
+  </section>
 
-        <h3>Un modèle à copier</h3>
-        <div class="callout todo">
-          <span class="callout-pill">À faire</span>
-          <div>copie ce texte dans un fichier de notes, remplace tout ce qui est entre crochets par tes informations, puis colle-le dans le champ des instructions.</div>
-        </div>
-        <div class="code-block">
-          <div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div>
-          <pre>Rôle : tu es un développeur web expérimenté et un professeur patient.
+  <div class="cta-card"><div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div><a href="./index.html" class="btn-cta">Clique ICI &rarr;</a></div>
+
+  <section class="chapter" id="p2">
+    <div class="chapter-banner"><div class="chapter-badge">2</div><div><div class="chapter-kicker">Partie 2</div><h2>Prendre en main Google AI Studio</h2></div></div>
+    <div class="chapter-body">
+      <p>Google AI Studio est un site gratuit de Google où tu discutes avec les modèles Gemini. Tu y décris ton site, et l'IA écrit le code. Son avantage pour toi : tu peux régler précisément comment l'IA se comporte, grâce aux <strong>instructions</strong> (partie 3) et aux <strong>outils</strong> (partie 4).</p>
+      <h3>Deux façons de travailler</h3>
+      <p>AI Studio propose plusieurs espaces. Deux t'intéressent :</p>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Chat</th><th>Build</th></tr></thead><tbody>
+        <tr><td><strong>Principe</strong></td><td>Tu discutes, l'IA te rend du code que tu copies</td><td>Tu décris une application, l'IA la construit et l'affiche en direct</td></tr>
+        <tr><td><strong>Ce que tu obtiens</strong></td><td>Le code de tes fichiers, dans la conversation</td><td>Un projet complet avec un aperçu à droite</td></tr>
+        <tr><td><strong>Réglages</strong></td><td>Instructions, outils et modèle dans un panneau de réglages</td><td>Réglages du projet, dont les instructions</td></tr>
+        <tr><td><strong>Pour ce guide</strong></td><td><strong>Chemin principal</strong></td><td>Option pour visualiser plus vite</td></tr>
+      </tbody></table></div>
+      <p>Ce guide suit le <strong>Chat</strong>, parce qu'il te donne trois fichiers simples (<code>index.html</code>, <code>style.css</code>, <code>script.js</code>) que tu comprends, que tu contrôles et que GitHub peut publier tels quels. Le mode Build crée par défaut un projet plus complexe, avec React et un serveur, qui ne se publie pas directement sur GitHub Pages. Tu peux l'utiliser pour explorer des idées, puis revenir au Chat pour le site final.</p>
+      <h3>Ouvrir AI Studio et créer ta première conversation</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span><span class="tag">À faire</span> : ouvre Chrome et va sur <code>aistudio.google.com</code>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Connecte-toi avec ton compte Google. Accepte les conditions d'utilisation si on te les demande.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Repère le menu à gauche : il te permet de passer d'un espace à l'autre (Chat, Build, etc.).</span></div>
+        <div class="step"><span class="step-num">4</span><span>Ouvre un nouveau <span class="tag">Chat</span>.</span></div>
+        <div class="step"><span class="step-num">5</span><span>Au centre, tu vois la zone où tu tapes tes messages ; sur le côté droit, un panneau de <span class="tag">réglages</span> (modèle, instructions, outils).</span></div>
+      </div>
+      <div class="callout tip"><span class="callout-pill">Astuce</span><div>si le panneau de réglages est caché, cherche l'icône de réglages (une roue ou des curseurs) en haut à droite.</div></div>
+      <h3>Choisir un modèle</h3>
+      <p>Dans les réglages, un menu te permet de choisir le modèle Gemini.</p>
+      <ul class="clean">
+        <li>Prends un modèle de la famille <strong>Pro</strong> pour écrire du code soigné.</li>
+        <li>Un modèle <strong>Flash</strong> répond plus vite : pratique pour de petites corrections.</li>
+        <li>En cas de doute, garde celui qui est proposé par défaut : il est choisi pour bien convenir à la plupart des tâches.</li>
+      </ul>
+      <h3>Où s'écrivent les choses</h3>
+      <div class="table-wrap"><table><thead><tr><th>Zone</th><th>Ce que tu y mets</th><th>Quand</th></tr></thead><tbody>
+        <tr><td><strong>Instructions (réglages)</strong></td><td>Les règles permanentes : qui est l'IA, qui tu es, comment elle doit répondre</td><td>Une fois, au début</td></tr>
+        <tr><td><strong>Message dans le chat</strong></td><td>La demande du moment : « crée l'accueil », « change la couleur »</td><td>À chaque étape</td></tr>
+        <tr><td><strong>Outils (réglages)</strong></td><td>Les capacités en plus, par exemple lire une page web</td><td>Selon le besoin</td></tr>
+      </tbody></table></div>
+      <h3>Quelques précautions</h3>
+      <ul class="clean">
+        <li><strong>Attention :</strong> ne colle jamais de mot de passe, de pièce d'identité ni de clé secrète dans la conversation.</li>
+        <li>Ne mets dans ton portfolio que ce que tu acceptes de rendre public : une fois en ligne, tout le monde peut le lire. Pour le contact, un e-mail et un lien LinkedIn suffisent.</li>
+        <li>Les services gratuits ont des limites d'utilisation. Si l'IA te dit que tu as atteint la limite, attends un peu ou reprends plus tard.</li>
+      </ul>
+      <div class="checkpoint">
+        <div class="checkpoint-title">Point de contrôle</div>
+        <label class="check-item"><input type="checkbox" data-check="p2_1"><span>Je suis connecté à AI Studio avec mon compte Google.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p2_2"><span>J'ai ouvert un nouveau Chat.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p2_3"><span>Je sais où se trouvent la zone de message et le panneau de réglages.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p2_4"><span>Je sais la différence entre les instructions et un message.</span></label>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter" id="p3">
+    <div class="chapter-banner"><div class="chapter-badge">3</div><div><div class="chapter-kicker">Partie 3</div><h2>Bien remplir les instructions</h2></div></div>
+    <div class="chapter-body">
+      <p>Les instructions (appelées <em>system instructions</em> dans AI Studio) sont le réglage qui change le plus la qualité des résultats. Tu les écris une seule fois, et l'IA les applique à chaque réponse de la conversation. Sans elles, tu dois répéter « je suis débutant », « fais trois fichiers », « explique-moi » à chaque message.</p>
+      <h3>Instructions ou message : qui fait quoi ?</h3>
+      <div class="table-wrap"><table><thead><tr><th></th><th>Instructions</th><th>Message</th></tr></thead><tbody>
+        <tr><td><strong>Contenu</strong></td><td>Les règles qui ne changent pas</td><td>Ce que tu veux maintenant</td></tr>
+        <tr><td><strong>Exemple</strong></td><td>« Livre toujours trois fichiers séparés »</td><td>« Crée la section À propos »</td></tr>
+        <tr><td><strong>Tu les écris</strong></td><td>Une fois</td><td>À chaque étape</td></tr>
+      </tbody></table></div>
+      <h3>Les six éléments d'une bonne instruction</h3>
+      <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Question à te poser</th><th>Exemple</th></tr></thead><tbody>
+        <tr><td><strong>Rôle</strong></td><td>Qui doit être l'IA ?</td><td>Un développeur web patient qui enseigne</td></tr>
+        <tr><td><strong>Contexte</strong></td><td>Qui es-tu, quel est ton niveau ?</td><td>Je suis débutant, je suis photographe à Cotonou</td></tr>
+        <tr><td><strong>Objectif</strong></td><td>Que veux-tu obtenir ?</td><td>Un portfolio avec Accueil, À propos, Projets, Contact</td></tr>
+        <tr><td><strong>Contraintes</strong></td><td>Quelles règles ne jamais casser ?</td><td>HTML, CSS, JavaScript simples ; pas de framework</td></tr>
+        <tr><td><strong>Format</strong></td><td>Sous quelle forme veux-tu la réponse ?</td><td>Trois fichiers, le nom du fichier avant chaque code</td></tr>
+        <tr><td><strong>Explication</strong></td><td>Que veux-tu comprendre ?</td><td>Explique en quelques phrases simples ce que tu as fait</td></tr>
+      </tbody></table></div>
+      <h3>Un modèle à copier</h3>
+      <div class="callout todo"><span class="callout-pill">À faire</span><div>copie ce texte dans un fichier de notes, remplace tout ce qui est entre crochets par tes informations, puis colle-le dans le champ des instructions.</div></div>
+      <div class="code-block"><div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div><pre>Rôle : tu es un développeur web expérimenté et un professeur patient.
 
 Contexte : je suis débutant. Je m'appelle [mon nom], je suis [mon métier ou ma situation] à [ma ville]. Je crée mon site portfolio.
 
@@ -795,247 +386,163 @@ Façon de répondre :
 - Après chaque code, explique en trois à cinq phrases simples ce que tu as fait.
 - Quand je demande une modification, change uniquement ce que je demande et ne touche pas au reste.
 - Quand tu modifies un fichier, redonne-le en entier pour que je puisse remplacer l'ancien.
-- Si ma demande n'est pas claire, pose-moi une question avant d'écrire du code.</pre>
-        </div>
-
-        <h3>Où les coller</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Dans ton Chat, ouvre le panneau de réglages.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Trouve le champ <span class="tag">System instructions</span> (instructions système). Il est parfois replié : clique dessus pour le déplier.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Colle ton texte, puis ferme le champ.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Garde aussi ton texte dans un fichier de notes : si tu ouvres une nouvelle conversation, tu pourras le recoller.</span></div>
-        </div>
-
-        <h3>Pourquoi ces règles-là</h3>
-        <ul class="clean">
-          <li><strong>Pas de framework, trois fichiers :</strong> tu pourras ouvrir la page dans Chrome et la publier sur GitHub sans installer quoi que ce soit.</li>
-          <li><strong>N'invente rien :</strong> une IA remplit volontiers les blancs avec de faux diplômes ou de faux chiffres. Sur un portfolio, c'est un risque pour ta crédibilité.</li>
-          <li><strong>Une section à la fois :</strong> tu testes à chaque étape et tu gardes le contrôle.</li>
-          <li><strong>Ne change que ce que je demande :</strong> sans cette règle, l'IA réécrit parfois toute la page et casse ce qui marchait.</li>
-          <li><strong>Pose-moi une question :</strong> l'IA te demande de préciser au lieu de deviner.</li>
-        </ul>
-
-        <h3>Le message de chaque étape</h3>
-        <p>Tes messages suivent la même logique, en plus court. Compare.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Mauvais message</th><th>Bon message</th></tr></thead>
-            <tbody>
-              <tr><td>« Fais-moi un site. »</td><td>« Crée la section Accueil : mon nom, une phrase d'accroche sur mon métier, un bouton « Me contacter » qui mène à la section Contact. »</td></tr>
-              <tr><td>L'IA doit deviner le type de site, le style et les sections.</td><td>L'IA sait quoi faire, où et pour qui.</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Les erreurs fréquentes</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Erreur</th><th>Conséquence</th><th>Correction</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Instructions trop vagues (« sois bon en code »)</strong></td><td>Résultats variables</td><td>Donne des règles précises et vérifiables</td></tr>
-              <tr><td><strong>Instructions trop longues ou contradictoires</strong></td><td>L'IA en oublie ou en mélange</td><td>Reste sous une page, relis pour retirer les contradictions</td></tr>
-              <tr><td><strong>Oublier de dire que tu es débutant</strong></td><td>Code et explications trop techniques</td><td>Garde la ligne « je suis débutant »</td></tr>
-              <tr><td><strong>Mettre la demande du moment dans les instructions</strong></td><td>Il faut les réécrire à chaque étape</td><td>Les instructions fixent les règles, le message porte la demande</td></tr>
-              <tr><td><strong>Laisser des crochets non remplacés</strong></td><td>L'IA les recopie dans le site</td><td>Remplace tous les <code>[ ... ]</code> avant de coller</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Tester tes instructions</h3>
-        <p>Envoie ce premier message : <em>« Présente en deux phrases ce que tu vas faire pour moi, puis pose-moi les questions dont tu as besoin. »</em> Si l'IA parle de trois fichiers, d'un site sans framework et te pose des questions, tes instructions fonctionnent.</p>
-
-        <div class="checkpoint">
-          <div class="checkpoint-title">Point de contrôle</div>
-          <label class="check-item"><input type="checkbox" data-check="p3_1"><span>J'ai copié le modèle et rempli tous les crochets.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p3_2"><span>Mon texte est collé dans le champ des instructions et enregistré dans mes notes.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p3_3"><span>L'IA a répondu en respectant mes règles (trois fichiers, questions, explications).</span></label>
-        </div>
+- Si ma demande n'est pas claire, pose-moi une question avant d'écrire du code.</pre></div>
+      <h3>Où les coller</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Dans ton Chat, ouvre le panneau de réglages.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Trouve le champ <span class="tag">System instructions</span> (instructions système). Il est parfois replié : clique dessus pour le déplier.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Colle ton texte, puis ferme le champ.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Garde aussi ton texte dans un fichier de notes : si tu ouvres une nouvelle conversation, tu pourras le recoller.</span></div>
       </div>
-    </section>
-
-    <div class="cta-card">
-      <div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div>
-      <a href="./index.html" class="btn-cta">Clique ICI &rarr;</a>
+      <h3>Pourquoi ces règles-là</h3>
+      <ul class="clean">
+        <li><strong>Pas de framework, trois fichiers :</strong> tu pourras ouvrir la page dans Chrome et la publier sur GitHub sans installer quoi que ce soit.</li>
+        <li><strong>N'invente rien :</strong> une IA remplit volontiers les blancs avec de faux diplômes ou de faux chiffres. Sur un portfolio, c'est un risque pour ta crédibilité.</li>
+        <li><strong>Une section à la fois :</strong> tu testes à chaque étape et tu gardes le contrôle.</li>
+        <li><strong>Ne change que ce que je demande :</strong> sans cette règle, l'IA réécrit parfois toute la page et casse ce qui marchait.</li>
+        <li><strong>Pose-moi une question :</strong> l'IA te demande de préciser au lieu de deviner.</li>
+      </ul>
+      <h3>Le message de chaque étape</h3>
+      <p>Tes messages suivent la même logique, en plus court. Compare.</p>
+      <div class="table-wrap"><table><thead><tr><th>Mauvais message</th><th>Bon message</th></tr></thead><tbody>
+        <tr><td>« Fais-moi un site. »</td><td>« Crée la section Accueil : mon nom, une phrase d'accroche sur mon métier, un bouton « Me contacter » qui mène à la section Contact. »</td></tr>
+        <tr><td>L'IA doit deviner le type de site, le style et les sections.</td><td>L'IA sait quoi faire, où et pour qui.</td></tr>
+      </tbody></table></div>
+      <h3>Les erreurs fréquentes</h3>
+      <div class="table-wrap"><table><thead><tr><th>Erreur</th><th>Conséquence</th><th>Correction</th></tr></thead><tbody>
+        <tr><td><strong>Instructions trop vagues (« sois bon en code »)</strong></td><td>Résultats variables</td><td>Donne des règles précises et vérifiables</td></tr>
+        <tr><td><strong>Instructions trop longues ou contradictoires</strong></td><td>L'IA en oublie ou en mélange</td><td>Reste sous une page, relis pour retirer les contradictions</td></tr>
+        <tr><td><strong>Oublier de dire que tu es débutant</strong></td><td>Code et explications trop techniques</td><td>Garde la ligne « je suis débutant »</td></tr>
+        <tr><td><strong>Mettre la demande du moment dans les instructions</strong></td><td>Il faut les réécrire à chaque étape</td><td>Les instructions fixent les règles, le message porte la demande</td></tr>
+        <tr><td><strong>Laisser des crochets non remplacés</strong></td><td>L'IA les recopie dans le site</td><td>Remplace tous les <code>[ ... ]</code> avant de coller</td></tr>
+      </tbody></table></div>
+      <h3>Tester tes instructions</h3>
+      <p>Envoie ce premier message : <em>« Présente en deux phrases ce que tu vas faire pour moi, puis pose-moi les questions dont tu as besoin. »</em> Si l'IA parle de trois fichiers, d'un site sans framework et te pose des questions, tes instructions fonctionnent.</p>
+      <div class="checkpoint">
+        <div class="checkpoint-title">Point de contrôle</div>
+        <label class="check-item"><input type="checkbox" data-check="p3_1"><span>J'ai copié le modèle et rempli tous les crochets.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p3_2"><span>Mon texte est collé dans le champ des instructions et enregistré dans mes notes.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p3_3"><span>L'IA a répondu en respectant mes règles (trois fichiers, questions, explications).</span></label>
+      </div>
     </div>
+  </section>
 
-    <!-- PARTIE 4 -->
-    <section class="chapter" id="p4">
-      <div class="chapter-banner">
-        <div class="chapter-badge">4</div>
-        <div><div class="chapter-kicker">Partie 4</div><h2>Choisir les bons outils</h2></div>
+  <div class="cta-card"><div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div><a href="./index.html" class="btn-cta">Clique ICI &rarr;</a></div>
+
+  <section class="chapter" id="p4">
+    <div class="chapter-banner"><div class="chapter-badge">4</div><div><div class="chapter-kicker">Partie 4</div><h2>Choisir les bons outils</h2></div></div>
+    <div class="chapter-body">
+      <p>Pour un portfolio, tu as besoin de très peu d'outils. La règle : n'active un outil que si tu peux dire à quoi il te sert dans la tâche en cours. Chaque outil activé change la façon dont l'IA répond, et plus il y en a, plus il est difficile de comprendre d'où vient une erreur.</p>
+      <h3>Les outils du panneau de réglages</h3>
+      <p>Les noms peuvent varier légèrement selon la version d'AI Studio et le modèle choisi. Certains outils ne peuvent pas être activés en même temps.</p>
+      <div class="table-wrap"><table><thead><tr><th>Outil</th><th>À quoi il sert</th><th>Pour ton portfolio</th></tr></thead><tbody>
+        <tr><td><strong>Grounding with Google Search</strong></td><td>L'IA cherche sur le web des informations récentes avant de répondre</td><td>Rarement. Utile pour chercher des idées de sections ou de design, pas pour écrire ta biographie</td></tr>
+        <tr><td><strong>URL context</strong></td><td>L'IA lit une page web dont tu donnes l'adresse</td><td>Oui, si ton CV ou ton profil est sur une page publique</td></tr>
+        <tr><td><strong>Code execution</strong></td><td>L'IA exécute elle-même de petits programmes pour calculer</td><td>Non</td></tr>
+        <tr><td><strong>Function calling</strong></td><td>L'IA appelle des fonctions que tu as programmées</td><td>Non, réservé aux développeurs</td></tr>
+        <tr><td><strong>Structured outputs</strong></td><td>L'IA répond dans un format de données strict</td><td>Non</td></tr>
+      </tbody></table></div>
+      <h3>Comment décider</h3>
+      <div class="table-wrap"><table><thead><tr><th>Ton besoin</th><th>Outil à activer</th></tr></thead><tbody>
+        <tr><td>Créer et modifier les fichiers de ton site</td><td>Aucun</td></tr>
+        <tr><td>L'IA doit lire ton CV ou ton profil publié en ligne</td><td>URL context</td></tr>
+        <tr><td>Trouver des exemples récents de portfolios ou de tendances de design</td><td>Grounding with Google Search</td></tr>
+        <tr><td>Vérifier un fait récent à citer</td><td>Grounding with Google Search</td></tr>
+      </tbody></table></div>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div>l'outil <strong>URL context</strong> ne lit que les pages publiques. Il ne peut pas ouvrir les fichiers Google Docs ou Google Sheets, les pages qui demandent une connexion, ni les vidéos YouTube. Dans ces cas, copie le texte et colle-le dans ton message.</div></div>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div>avec la recherche Google activée, l'IA peut mélanger des informations trouvées sur le web avec les tiennes, ou te confondre avec une personne qui porte le même nom. Pour ta présentation personnelle, désactive-la et fournis toi-même tes informations.</div></div>
+      <h3>Les autres réglages utiles</h3>
+      <div class="table-wrap"><table><thead><tr><th>Réglage</th><th>Effet</th><th>Recommandation</th></tr></thead><tbody>
+        <tr><td><strong>Modèle</strong></td><td>Détermine la qualité et la vitesse</td><td>Un modèle Pro pour créer, un Flash pour les petites corrections</td></tr>
+        <tr><td><strong>Température</strong></td><td>Plus elle est basse, plus l'IA reste prévisible ; plus elle est haute, plus elle varie</td><td>Garde la valeur par défaut. Baisse-la un peu si le code change trop d'une réponse à l'autre</td></tr>
+        <tr><td><strong>Réflexion (thinking)</strong></td><td>Laisse l'IA réfléchir avant de répondre, selon les modèles</td><td>Laisse par défaut pour créer ; utile quand une erreur résiste</td></tr>
+      </tbody></table></div>
+      <h3>Dans le mode Build</h3>
+      <p>Si tu essaies le mode Build, tu y retrouves la même logique sous une autre forme :</p>
+      <ul class="clean">
+        <li>des <strong>puces d'IA</strong> sous la zone de message ajoutent des fonctions à ton application, comme la génération d'images ou des données de cartes ;</li>
+        <li>le <strong>mode annotation</strong> te permet d'entourer une partie de l'aperçu et de décrire le changement voulu ;</li>
+        <li>l'onglet <strong>Code</strong> montre les fichiers générés, que tu peux modifier directement.</li>
+      </ul>
+      <p>Le même principe vaut ici : n'ajoute une fonction que si ton portfolio en a vraiment besoin.</p>
+      <div class="checkpoint">
+        <div class="checkpoint-title">Point de contrôle</div>
+        <label class="check-item"><input type="checkbox" data-check="p4_1"><span>Je sais pourquoi, pour mon portfolio, je laisse presque tous les outils désactivés.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p4_2"><span>Je sais que URL context lit seulement des pages publiques.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p4_3"><span>Je sais que la recherche Google ne doit pas servir à écrire ma présentation personnelle.</span></label>
       </div>
-      <div class="chapter-body">
-        <p>Pour un portfolio, tu as besoin de très peu d'outils. La règle : n'active un outil que si tu peux dire à quoi il te sert dans la tâche en cours. Chaque outil activé change la façon dont l'IA répond, et plus il y en a, plus il est difficile de comprendre d'où vient une erreur.</p>
+    </div>
+  </section>
 
-        <h3>Les outils du panneau de réglages</h3>
-        <p>Les noms peuvent varier légèrement selon la version d'AI Studio et le modèle choisi. Certains outils ne peuvent pas être activés en même temps.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Outil</th><th>À quoi il sert</th><th>Pour ton portfolio</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Grounding with Google Search</strong></td><td>L'IA cherche sur le web des informations récentes avant de répondre</td><td>Rarement. Utile pour chercher des idées de sections ou de design, pas pour écrire ta biographie</td></tr>
-              <tr><td><strong>URL context</strong></td><td>L'IA lit une page web dont tu donnes l'adresse</td><td>Oui, si ton CV ou ton profil est sur une page publique</td></tr>
-              <tr><td><strong>Code execution</strong></td><td>L'IA exécute elle-même de petits programmes pour calculer</td><td>Non</td></tr>
-              <tr><td><strong>Function calling</strong></td><td>L'IA appelle des fonctions que tu as programmées</td><td>Non, réservé aux développeurs</td></tr>
-              <tr><td><strong>Structured outputs</strong></td><td>L'IA répond dans un format de données strict</td><td>Non</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Comment décider</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Ton besoin</th><th>Outil à activer</th></tr></thead>
-            <tbody>
-              <tr><td>Créer et modifier les fichiers de ton site</td><td>Aucun</td></tr>
-              <tr><td>L'IA doit lire ton CV ou ton profil publié en ligne</td><td>URL context</td></tr>
-              <tr><td>Trouver des exemples récents de portfolios ou de tendances de design</td><td>Grounding with Google Search</td></tr>
-              <tr><td>Vérifier un fait récent à citer</td><td>Grounding with Google Search</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div>l'outil <strong>URL context</strong> ne lit que les pages publiques. Il ne peut pas ouvrir les fichiers Google Docs ou Google Sheets, les pages qui demandent une connexion, ni les vidéos YouTube. Dans ces cas, copie le texte et colle-le dans ton message.</div>
-        </div>
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div>avec la recherche Google activée, l'IA peut mélanger des informations trouvées sur le web avec les tiennes, ou te confondre avec une personne qui porte le même nom. Pour ta présentation personnelle, désactive-la et fournis toi-même tes informations.</div>
-        </div>
-
-        <h3>Les autres réglages utiles</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Réglage</th><th>Effet</th><th>Recommandation</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Modèle</strong></td><td>Détermine la qualité et la vitesse</td><td>Un modèle Pro pour créer, un Flash pour les petites corrections</td></tr>
-              <tr><td><strong>Température</strong></td><td>Plus elle est basse, plus l'IA reste prévisible ; plus elle est haute, plus elle varie</td><td>Garde la valeur par défaut. Baisse-la un peu si le code change trop d'une réponse à l'autre</td></tr>
-              <tr><td><strong>Réflexion (thinking)</strong></td><td>Laisse l'IA réfléchir avant de répondre, selon les modèles</td><td>Laisse par défaut pour créer ; utile quand une erreur résiste</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>Dans le mode Build</h3>
-        <p>Si tu essaies le mode Build, tu y retrouves la même logique sous une autre forme :</p>
-        <ul class="clean">
-          <li>des <strong>puces d'IA</strong> sous la zone de message ajoutent des fonctions à ton application, comme la génération d'images ou des données de cartes ;</li>
-          <li>le <strong>mode annotation</strong> te permet d'entourer une partie de l'aperçu et de décrire le changement voulu ;</li>
-          <li>l'onglet <strong>Code</strong> montre les fichiers générés, que tu peux modifier directement.</li>
-        </ul>
-        <p>Le même principe vaut ici : n'ajoute une fonction que si ton portfolio en a vraiment besoin.</p>
-
-        <div class="checkpoint">
-          <div class="checkpoint-title">Point de contrôle</div>
-          <label class="check-item"><input type="checkbox" data-check="p4_1"><span>Je sais pourquoi, pour mon portfolio, je laisse presque tous les outils désactivés.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p4_2"><span>Je sais que URL context lit seulement des pages publiques.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p4_3"><span>Je sais que la recherche Google ne doit pas servir à écrire ma présentation personnelle.</span></label>
-        </div>
+  <section class="chapter" id="p5">
+    <div class="chapter-banner"><div class="chapter-badge">5</div><div><div class="chapter-kicker">Partie 5</div><h2>Construire ton portfolio avec AI Studio</h2></div></div>
+    <div class="chapter-body">
+      <p>Tu as maintenant tout ce qu'il faut. Cette partie te fait avancer de l'idée jusqu'à un site qui s'ouvre dans Chrome sur ton ordinateur. Le principe : une section à la fois, un test après chaque étape.</p>
+      <h3>1. Préparer ton contenu</h3>
+      <p>L'IA écrit du code, mais elle ne te connaît pas. Rassemble d'abord tes informations dans un fichier de notes. Plus elles sont précises, meilleur sera le résultat.</p>
+      <div class="table-wrap"><table><thead><tr><th>Élément</th><th>Ce que tu prépares</th></tr></thead><tbody>
+        <tr><td><strong>Identité</strong></td><td>Ton nom, ton métier ou ta situation, ta ville</td></tr>
+        <tr><td><strong>Accroche</strong></td><td>Une phrase qui dit ce que tu fais, par exemple « Photographe à Cotonou »</td></tr>
+        <tr><td><strong>À propos</strong></td><td>Trois à cinq phrases sur ton parcours et ce qui te motive</td></tr>
+        <tr><td><strong>Compétences</strong></td><td>Cinq à huit compétences, en mots simples</td></tr>
+        <tr><td><strong>Projets</strong></td><td>Deux ou trois projets, chacun avec un titre, une phrase de description et une image si possible</td></tr>
+        <tr><td><strong>Contact</strong></td><td>Ton e-mail, ton lien LinkedIn ou ton numéro WhatsApp, si tu acceptes qu'il soit public</td></tr>
+        <tr><td><strong>Photo</strong></td><td>Une photo nette de toi, de préférence en « .jpg »</td></tr>
+        <tr><td><strong>Style</strong></td><td>Deux couleurs et l'ambiance voulue (sobre, colorée, professionnelle)</td></tr>
+      </tbody></table></div>
+      <h3>2. Créer ton dossier de travail</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span><span class="tag">À faire</span> : sur ton ordinateur, crée un dossier nommé <code>mon-portfolio</code>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Dans ce dossier, crée un sous-dossier <code>images</code>.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Copie ta photo et les images de tes projets dans <code>images</code>. Renomme-les simplement : <code>photo.jpg</code>, <code>projet-1.jpg</code>.</span></div>
       </div>
-    </section>
-
-    <!-- PARTIE 5 -->
-    <section class="chapter" id="p5">
-      <div class="chapter-banner">
-        <div class="chapter-badge">5</div>
-        <div><div class="chapter-kicker">Partie 5</div><h2>Construire ton portfolio avec AI Studio</h2></div>
-      </div>
-      <div class="chapter-body">
-        <p>Tu as maintenant tout ce qu'il faut. Cette partie te fait avancer de l'idée jusqu'à un site qui s'ouvre dans Chrome sur ton ordinateur. Le principe : une section à la fois, un test après chaque étape.</p>
-
-        <h3>1. Préparer ton contenu</h3>
-        <p>L'IA écrit du code, mais elle ne te connaît pas. Rassemble d'abord tes informations dans un fichier de notes. Plus elles sont précises, meilleur sera le résultat.</p>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Élément</th><th>Ce que tu prépares</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Identité</strong></td><td>Ton nom, ton métier ou ta situation, ta ville</td></tr>
-              <tr><td><strong>Accroche</strong></td><td>Une phrase qui dit ce que tu fais, par exemple « Photographe à Cotonou »</td></tr>
-              <tr><td><strong>À propos</strong></td><td>Trois à cinq phrases sur ton parcours et ce qui te motive</td></tr>
-              <tr><td><strong>Compétences</strong></td><td>Cinq à huit compétences, en mots simples</td></tr>
-              <tr><td><strong>Projets</strong></td><td>Deux ou trois projets, chacun avec un titre, une phrase de description et une image si possible</td></tr>
-              <tr><td><strong>Contact</strong></td><td>Ton e-mail, ton lien LinkedIn ou ton numéro WhatsApp, si tu acceptes qu'il soit public</td></tr>
-              <tr><td><strong>Photo</strong></td><td>Une photo nette de toi, de préférence en « .jpg »</td></tr>
-              <tr><td><strong>Style</strong></td><td>Deux couleurs et l'ambiance voulue (sobre, colorée, professionnelle)</td></tr>
-            </tbody>
-          </table>
-        </div>
-
-        <h3>2. Créer ton dossier de travail</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span><span class="tag">À faire</span> : sur ton ordinateur, crée un dossier nommé <code>mon-portfolio</code>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Dans ce dossier, crée un sous-dossier <code>images</code>.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Copie ta photo et les images de tes projets dans <code>images</code>. Renomme-les simplement : <code>photo.jpg</code>, <code>projet-1.jpg</code>.</span></div>
-        </div>
-        <div class="code-block">
-          <div class="code-head"><span>Structure du dossier</span></div>
-          <pre>mon-portfolio/
+      <div class="code-block"><div class="code-head"><span>Structure du dossier</span></div><pre>mon-portfolio/
   index.html
   style.css
   script.js
   images/
     photo.jpg
-    projet-1.jpg</pre>
-        </div>
-
-        <h3>3. Demander l'accueil</h3>
-        <p>Dans ton Chat (instructions déjà collées), envoie un premier message avec tes vraies informations :</p>
-        <div class="code-block">
-          <div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div>
-          <pre>Commence par la structure des trois fichiers et uniquement la section Accueil.
+    projet-1.jpg</pre></div>
+      <h3>3. Demander l'accueil</h3>
+      <p>Dans ton Chat (instructions déjà collées), envoie un premier message avec tes vraies informations :</p>
+      <div class="code-block"><div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div><pre>Commence par la structure des trois fichiers et uniquement la section Accueil.
 Mon nom : [nom]. Mon métier : [métier]. Ma ville : [ville].
 Phrase d'accroche : [accroche].
 Ma photo s'appelle images/photo.jpg.
 Ajoute un menu en haut avec les liens vers Accueil, À propos, Projets et Contact (les sections suivantes viendront après).
-Explique-moi ce que tu as fait.</pre>
-        </div>
-        <div class="callout tip">
-          <span class="callout-pill">Astuce</span>
-          <div>si la réponse ne te plaît pas, ne recommence pas tout. Décris ce que tu veux changer, par exemple « la photo est trop grande, mets-la dans un cercle de taille moyenne ».</div>
-        </div>
-
-        <h3>4. Enregistrer le code dans tes fichiers</h3>
-        <p>L'IA te donne trois blocs de code, un par fichier. Pour chacun :</p>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Utilise le bouton de copie du bloc, ou sélectionne le code et fais <code>Ctrl + C</code>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Ouvre un éditeur de texte. Sous Windows, le Bloc-notes suffit.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Colle le code (<code>Ctrl + V</code>).</span></div>
-          <div class="step"><span class="step-num">4</span><span>Choisis <span class="tag">Fichier</span>, puis <span class="tag">Enregistrer sous</span>.</span></div>
-          <div class="step"><span class="step-num">5</span><span>Va dans ton dossier <code>mon-portfolio</code>.</span></div>
-          <div class="step"><span class="step-num">6</span><span>Dans <span class="tag">Type</span>, choisis <span class="tag">Tous les fichiers</span> (sinon le Bloc-notes ajoute <code>.txt</code> au nom).</span></div>
-          <div class="step"><span class="step-num">7</span><span>Dans <span class="tag">Encodage</span>, choisis <span class="tag">UTF-8</span> pour que les accents s'affichent bien.</span></div>
-          <div class="step"><span class="step-num">8</span><span>Tape le nom exact : <code>index.html</code>, <code>style.css</code> ou <code>script.js</code>, puis enregistre.</span></div>
-        </div>
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div>vérifie que le nom ne se termine pas par <code>.html.txt</code>. Dans l'Explorateur de fichiers, active l'affichage des extensions si tu ne les vois pas.</div>
-        </div>
-
-        <h3>5. Tester dans Chrome</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Dans ton dossier, fais un double-clic sur <code>index.html</code>. Il s'ouvre dans Chrome.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Regarde la page. Les couleurs, le texte et la photo sont-ils corrects ?</span></div>
-          <div class="step"><span class="step-num">3</span><span>Teste le menu : les liens réagissent-ils ?</span></div>
-          <div class="step"><span class="step-num">4</span><span>Fais un clic droit sur la page et choisis <span class="tag">Inspecter</span> si tu veux voir la console ; en cas d'erreur, un message rouge s'y affiche.</span></div>
-        </div>
-        <p>Après chaque modification, enregistre le fichier dans l'éditeur, puis reviens dans Chrome et actualise la page avec la touche <code>F5</code>.</p>
-
-        <h3>6. Ajouter les autres sections</h3>
-        <p>Ajoute une section par message, avec ton contenu. Voici le modèle :</p>
-        <div class="code-block">
-          <div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div>
-          <pre>Parfait. Ajoute maintenant la section À propos.
+Explique-moi ce que tu as fait.</pre></div>
+      <div class="callout tip"><span class="callout-pill">Astuce</span><div>si la réponse ne te plaît pas, ne recommence pas tout. Décris ce que tu veux changer, par exemple « la photo est trop grande, mets-la dans un cercle de taille moyenne ».</div></div>
+      <h3>4. Enregistrer le code dans tes fichiers</h3>
+      <p>L'IA te donne trois blocs de code, un par fichier. Pour chacun :</p>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Utilise le bouton de copie du bloc, ou sélectionne le code et fais <code>Ctrl + C</code>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Ouvre un éditeur de texte. Sous Windows, le Bloc-notes suffit.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Colle le code (<code>Ctrl + V</code>).</span></div>
+        <div class="step"><span class="step-num">4</span><span>Choisis <span class="tag">Fichier</span>, puis <span class="tag">Enregistrer sous</span>.</span></div>
+        <div class="step"><span class="step-num">5</span><span>Va dans ton dossier <code>mon-portfolio</code>.</span></div>
+        <div class="step"><span class="step-num">6</span><span>Dans <span class="tag">Type</span>, choisis <span class="tag">Tous les fichiers</span> (sinon le Bloc-notes ajoute <code>.txt</code> au nom).</span></div>
+        <div class="step"><span class="step-num">7</span><span>Dans <span class="tag">Encodage</span>, choisis <span class="tag">UTF-8</span> pour que les accents s'affichent bien.</span></div>
+        <div class="step"><span class="step-num">8</span><span>Tape le nom exact : <code>index.html</code>, <code>style.css</code> ou <code>script.js</code>, puis enregistre.</span></div>
+      </div>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div>vérifie que le nom ne se termine pas par <code>.html.txt</code>. Dans l'Explorateur de fichiers, active l'affichage des extensions si tu ne les vois pas.</div></div>
+      <h3>5. Tester dans Chrome</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Dans ton dossier, fais un double-clic sur <code>index.html</code>. Il s'ouvre dans Chrome.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Regarde la page. Les couleurs, le texte et la photo sont-ils corrects ?</span></div>
+        <div class="step"><span class="step-num">3</span><span>Teste le menu : les liens réagissent-ils ?</span></div>
+        <div class="step"><span class="step-num">4</span><span>Fais un clic droit sur la page et choisis <span class="tag">Inspecter</span> si tu veux voir la console ; en cas d'erreur, un message rouge s'y affiche.</span></div>
+      </div>
+      <p>Après chaque modification, enregistre le fichier dans l'éditeur, puis reviens dans Chrome et actualise la page avec la touche <code>F5</code>.</p>
+      <h3>6. Ajouter les autres sections</h3>
+      <p>Ajoute une section par message, avec ton contenu. Voici le modèle :</p>
+      <div class="code-block"><div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div><pre>Parfait. Ajoute maintenant la section À propos.
 Texte : [mes trois à cinq phrases].
 Compétences : [liste].
-Redonne-moi les trois fichiers en entier, avec cette section en plus. Ne change rien d'autre.</pre>
-        </div>
-        <p>Refais la même démarche pour <strong>Projets</strong> (titre, description et image de chaque projet) et pour <strong>Contact</strong> (ton e-mail et tes liens). À chaque réponse : remplace le contenu des fichiers, enregistre, actualise Chrome.</p>
-
-        <h3>7. Modifier sans tout casser</h3>
-        <p>Quand tu veux changer un détail (le nom, une couleur, un texte), colle ton code actuel et demande uniquement ce changement :</p>
-        <div class="code-block">
-          <div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div>
-          <pre>Voici mon code actuel :
+Redonne-moi les trois fichiers en entier, avec cette section en plus. Ne change rien d'autre.</pre></div>
+      <p>Refais la même démarche pour <strong>Projets</strong> (titre, description et image de chaque projet) et pour <strong>Contact</strong> (ton e-mail et tes liens). À chaque réponse : remplace le contenu des fichiers, enregistre, actualise Chrome.</p>
+      <h3>7. Modifier sans tout casser</h3>
+      <p>Quand tu veux changer un détail (le nom, une couleur, un texte), colle ton code actuel et demande uniquement ce changement :</p>
+      <div class="code-block"><div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div><pre>Voici mon code actuel :
 [coller le code du fichier concerné]
 
 Je veux modifier uniquement :
@@ -1043,235 +550,181 @@ Je veux modifier uniquement :
 - la couleur du bouton.
 
 Ne change pas la structure générale.
-Explique-moi ce que tu as modifié.</pre>
-        </div>
-        <p>Pour un simple texte, tu peux aussi le corriger toi-même. Ouvre le fichier dans l'éditeur, utilise <code>Ctrl + F</code> pour retrouver le texte, modifie-le <strong>entre les balises</strong> sans toucher aux chevrons, puis enregistre.</p>
-
-        <h3>8. Corriger un problème</h3>
-        <p>Quand quelque chose ne va pas, décris-le avec précision. Plus ton message est précis, plus la réponse l'est.</p>
-        <div class="code-block">
-          <div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div>
-          <pre>Le problème : [ce que je vois, par exemple « la photo ne s'affiche pas »].
+Explique-moi ce que tu as modifié.</pre></div>
+      <p>Pour un simple texte, tu peux aussi le corriger toi-même. Ouvre le fichier dans l'éditeur, utilise <code>Ctrl + F</code> pour retrouver le texte, modifie-le <strong>entre les balises</strong> sans toucher aux chevrons, puis enregistre.</p>
+      <h3>8. Corriger un problème</h3>
+      <p>Quand quelque chose ne va pas, décris-le avec précision. Plus ton message est précis, plus la réponse l'est.</p>
+      <div class="code-block"><div class="code-head"><span>À copier</span><button type="button" class="btn-copy" onclick="copyCode(this)">Copier</button></div><pre>Le problème : [ce que je vois, par exemple « la photo ne s'affiche pas »].
 Ce que je voulais : [ce que je devrais voir].
 Voici le fichier concerné : [code].
-Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
-        </div>
-
-        <h3>9. Vérifier avant de publier</h3>
-        <div class="checkpoint">
-          <div class="checkpoint-title">Liste de vérification &amp; Point de contrôle</div>
-          <label class="check-item"><input type="checkbox" data-check="p5_v1"><span>Tous les textes sont corrects et sans faute, et rien ne reste entre crochets.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_v2"><span>Aucune information fausse ou inventée : diplômes, dates, chiffres, entreprises.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_v3"><span>Les liens du menu mènent aux bonnes sections.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_v4"><span>Ton e-mail et tes liens de contact sont exacts.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_v5"><span>Les images s'affichent et leurs noms sont simples, en minuscules.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_v6"><span>La page est lisible sur téléphone : rétrécis la fenêtre de Chrome ou envoie-toi le dossier pour l'essayer.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_v7"><span>Le dossier ne contient que les fichiers utiles au site.</span></label>
-          <hr style="border:none;border-top:1px solid #C6DAF8;margin:12px 0;">
-          <label class="check-item"><input type="checkbox" data-check="p5_c1"><span>Mon dossier <code>mon-portfolio</code> contient <code>index.html</code>, <code>style.css</code>, <code>script.js</code> et <code>images</code>.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_c2"><span>Mon site s'ouvre dans Chrome avec les quatre sections.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p5_c3"><span>J'ai relu tout le contenu avant de le publier.</span></label>
-        </div>
+Explique la cause, puis donne-moi le fichier corrigé en entier.</pre></div>
+      <h3>9. Vérifier avant de publier</h3>
+      <div class="checkpoint">
+        <div class="checkpoint-title">Liste de vérification &amp; Point de contrôle</div>
+        <label class="check-item"><input type="checkbox" data-check="p5_v1"><span>Tous les textes sont corrects et sans faute, et rien ne reste entre crochets.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_v2"><span>Aucune information fausse ou inventée : diplômes, dates, chiffres, entreprises.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_v3"><span>Les liens du menu mènent aux bonnes sections.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_v4"><span>Ton e-mail et tes liens de contact sont exacts.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_v5"><span>Les images s'affichent et leurs noms sont simples, en minuscules.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_v6"><span>La page est lisible sur téléphone : rétrécis la fenêtre de Chrome ou envoie-toi le dossier pour l'essayer.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_v7"><span>Le dossier ne contient que les fichiers utiles au site.</span></label>
+        <hr style="border:none;border-top:1px solid #C6DAF8;margin:12px 0">
+        <label class="check-item"><input type="checkbox" data-check="p5_c1"><span>Mon dossier <code>mon-portfolio</code> contient <code>index.html</code>, <code>style.css</code>, <code>script.js</code> et <code>images</code>.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_c2"><span>Mon site s'ouvre dans Chrome avec les quatre sections.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p5_c3"><span>J'ai relu tout le contenu avant de le publier.</span></label>
       </div>
-    </section>
-
-    <div class="cta-card">
-      <div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div>
-      <a href="./index.html" class="btn-cta">Clique ICI &rarr;</a>
     </div>
+  </section>
 
-    <!-- PARTIE 6 -->
-    <section class="chapter" id="p6">
-      <div class="chapter-banner">
-        <div class="chapter-badge">6</div>
-        <div><div class="chapter-kicker">Partie 6</div><h2>GitHub et la mise en ligne</h2></div>
+  <div class="cta-card"><div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div><a href="./index.html" class="btn-cta">Clique ICI &rarr;</a></div>
+
+  <section class="chapter" id="p6">
+    <div class="chapter-banner"><div class="chapter-badge">6</div><div><div class="chapter-kicker">Partie 6</div><h2>GitHub et la mise en ligne</h2></div></div>
+    <div class="chapter-body">
+      <p>Ton site fonctionne sur ton ordinateur, mais personne d'autre ne peut le voir. Pour le publier, il faut l'héberger : le placer sur un ordinateur toujours allumé et connecté à internet. GitHub le fait gratuitement avec un service appelé <strong>GitHub Pages</strong>.</p>
+      <h3>Les mots à connaître</h3>
+      <div class="table-wrap"><table><thead><tr><th>Mot</th><th>Signification</th></tr></thead><tbody>
+        <tr><td><strong>Dépôt (<em>repository</em>)</strong></td><td>Un dossier de ton projet sur GitHub, qui contient tes fichiers</td></tr>
+        <tr><td><strong>Commit</strong></td><td>L'enregistrement d'une modification, avec un petit message pour dire ce qui a changé</td></tr>
+        <tr><td><strong>GitHub Pages</strong></td><td>Le service qui transforme ton dépôt en site accessible à tous</td></tr>
+        <tr><td><strong>Hébergement</strong></td><td>L'endroit où vivent les fichiers de ton site</td></tr>
+        <tr><td><strong>Nom de domaine</strong></td><td>L'adresse que les gens tapent, par exemple <code>monsite.com</code></td></tr>
+      </tbody></table></div>
+      <p>Pour démarrer, tu n'as pas besoin d'acheter de nom de domaine : GitHub te donne une adresse gratuite du type <code>ton-nom.github.io</code>.</p>
+      <h3>1. Créer ton compte GitHub</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span><span class="tag">À faire</span> : va sur <code>github.com</code> et clique sur <span class="tag">Sign up</span>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Saisis ton adresse e-mail, un mot de passe solide et un nom d'utilisateur.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Termine la vérification demandée et confirme ton adresse e-mail avec le code reçu.</span></div>
       </div>
-      <div class="chapter-body">
-        <p>Ton site fonctionne sur ton ordinateur, mais personne d'autre ne peut le voir. Pour le publier, il faut l'héberger : le placer sur un ordinateur toujours allumé et connecté à internet. GitHub le fait gratuitement avec un service appelé <strong>GitHub Pages</strong>.</p>
-
-        <h3>Les mots à connaître</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Mot</th><th>Signification</th></tr></thead>
-            <tbody>
-              <tr><td><strong>Dépôt (<em>repository</em>)</strong></td><td>Un dossier de ton projet sur GitHub, qui contient tes fichiers</td></tr>
-              <tr><td><strong>Commit</strong></td><td>L'enregistrement d'une modification, avec un petit message pour dire ce qui a changé</td></tr>
-              <tr><td><strong>GitHub Pages</strong></td><td>Le service qui transforme ton dépôt en site accessible à tous</td></tr>
-              <tr><td><strong>Hébergement</strong></td><td>L'endroit où vivent les fichiers de ton site</td></tr>
-              <tr><td><strong>Nom de domaine</strong></td><td>L'adresse que les gens tapent, par exemple <code>monsite.com</code></td></tr>
-            </tbody>
-          </table>
-        </div>
-        <p>Pour démarrer, tu n'as pas besoin d'acheter de nom de domaine : GitHub te donne une adresse gratuite du type <code>ton-nom.github.io</code>.</p>
-
-        <h3>1. Créer ton compte GitHub</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span><span class="tag">À faire</span> : va sur <code>github.com</code> et clique sur <span class="tag">Sign up</span>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Saisis ton adresse e-mail, un mot de passe solide et un nom d'utilisateur.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Termine la vérification demandée et confirme ton adresse e-mail avec le code reçu.</span></div>
-        </div>
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div>ton nom d'utilisateur fera partie de l'adresse de ton site. Choisis-en un professionnel, en minuscules, par exemple <code>awa-photo</code> ou <code>prenom-nom</code>. Il est possible de le changer plus tard, mais l'adresse de ton site changera aussi.</div>
-        </div>
-
-        <h3>2. Créer le dépôt de ton site</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Une fois connecté, clique sur le <span class="tag">+</span> en haut à droite, puis sur <span class="tag">New repository</span>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Dans <span class="tag">Repository name</span>, écris <code>ton-nom-utilisateur.github.io</code>, en remplaçant <code>ton-nom-utilisateur</code> par ton vrai nom d'utilisateur. Exemple : <code>awa-photo.github.io</code>.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Choisis <span class="tag">Public</span>. Avec un compte gratuit, GitHub Pages fonctionne avec les dépôts publics.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Active <span class="tag">Add a README file</span>.</span></div>
-          <div class="step"><span class="step-num">5</span><span>Clique sur <span class="tag">Create repository</span>.</span></div>
-        </div>
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div>un dépôt public est visible par tout le monde. N'y mets que les fichiers de ton site, rien de personnel ou de confidentiel.</div>
-        </div>
-        <p>Si tu donnes un autre nom à ton dépôt, ton site sera quand même publié, mais à une adresse de la forme <code>ton-nom-utilisateur.github.io/nom-du-depot</code>.</p>
-
-        <h3>3. Envoyer tes fichiers</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Dans ton dépôt, clique sur <span class="tag">Add file</span>, puis sur <span class="tag">Upload files</span>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Ouvre ton dossier <code>mon-portfolio</code> sur ton ordinateur.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Sélectionne <span class="tag">le contenu</span> du dossier (<code>index.html</code>, <code>style.css</code>, <code>script.js</code> et le dossier <code>images</code>) et glisse-le dans la page GitHub.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Attends que la liste des fichiers s'affiche en entier.</span></div>
-          <div class="step"><span class="step-num">5</span><span>En bas, dans la zone de message, écris par exemple « Première version du portfolio », puis clique sur <span class="tag">Commit changes</span>.</span></div>
-        </div>
-        <div class="callout warn">
-          <span class="callout-pill">Attention</span>
-          <div><code>index.html</code> doit se trouver à la racine du dépôt, c'est-à-dire au premier niveau, et non dans un sous-dossier <code>mon-portfolio</code>. Sinon, GitHub ne trouve pas ta page d'accueil.</div>
-        </div>
-
-        <h3>4. Activer GitHub Pages</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Dans ton dépôt, clique sur l'onglet <span class="tag">Settings</span> (si tu ne le vois pas, ouvre le menu avec les trois points).</span></div>
-          <div class="step"><span class="step-num">2</span><span>Dans la colonne de gauche, clique sur <span class="tag">Pages</span>.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Sous <span class="tag">Build and deployment</span>, règle <span class="tag">Source</span> sur <span class="tag">Deploy from a branch</span>.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Dans <span class="tag">Branch</span>, choisis <span class="tag">main</span> et le dossier <span class="tag">/ (root)</span>, puis clique sur <span class="tag">Save</span>.</span></div>
-          <div class="step"><span class="step-num">5</span><span>Attends. La publication peut prendre quelques minutes, parfois jusqu'à dix.</span></div>
-          <div class="step"><span class="step-num">6</span><span>Recharge la page <span class="tag">Pages</span> : un message affiche l'adresse de ton site, par exemple <code>https://awa-photo.github.io</code>.</span></div>
-        </div>
-        <p>Clique sur l'adresse : ton portfolio est en ligne.</p>
-
-        <h3>5. Corriger ou mettre à jour ton site</h3>
-        <p>Une faute dans un texte ? Tu peux la corriger directement sur GitHub.</p>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Dans ton dépôt, clique sur le fichier à modifier, par exemple <code>index.html</code>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Clique sur l'icône en forme de <span class="tag">crayon</span> (Edit).</span></div>
-          <div class="step"><span class="step-num">3</span><span>Utilise <code>Ctrl + F</code> pour retrouver le texte à corriger.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Modifie le texte <span class="tag">entre les balises</span>. Ne touche pas aux chevrons <code>&lt; &gt;</code>.</span></div>
-          <div class="step"><span class="step-num">5</span><span>Clique sur <span class="tag">Commit changes</span>, puis confirme.</span></div>
-          <div class="step"><span class="step-num">6</span><span>Attends une à deux minutes et actualise ton site.</span></div>
-        </div>
-        <p>Exemple : pour passer de <code>&lt;h1&gt;Bonjour, je suis Awa&lt;/h1&gt;</code> à une autre phrase, change seulement les mots « Bonjour, je suis Awa ».</p>
-        <p>Pour remplacer un fichier entier (par exemple après une modification avec l'IA), utilise <strong>Add file</strong>, puis <strong>Upload files</strong> et envoie le nouveau fichier avec le même nom : il remplace l'ancien.</p>
-
-        <h3>Et le déploiement depuis AI Studio ?</h3>
-        <p>AI Studio propose aussi des boutons pour publier un projet créé en mode Build : un envoi vers GitHub et un déploiement sur Google Cloud Run. Pour ton premier portfolio, la méthode de ce guide est plus simple et gratuite :</p>
-        <ul class="clean">
-          <li>le déploiement sur Cloud Run demande un projet Google Cloud, et des frais peuvent s'appliquer ;</li>
-          <li>un projet créé avec React ne se publie pas tel quel sur GitHub Pages.</li>
-        </ul>
-        <p>Tu pourras y revenir quand tu seras plus à l'aise.</p>
-
-        <h3>Plus tard : avoir ta propre adresse</h3>
-        <p>Un nom de domaine comme <code>awaphoto.com</code> s'achète chez un fournisseur, généralement chaque année. GitHub Pages peut ensuite l'utiliser : dans <strong>Settings</strong>, puis <strong>Pages</strong>, tu trouveras un champ <strong>Custom domain</strong>. C'est facultatif, et ton adresse <code>github.io</code> reste parfaitement valable pour un portfolio.</p>
-
-        <div class="checkpoint">
-          <div class="checkpoint-title">Point de contrôle</div>
-          <label class="check-item"><input type="checkbox" data-check="p6_1"><span>J'ai un compte GitHub avec un nom d'utilisateur professionnel.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p6_2"><span>Mon dépôt est public et ses fichiers sont à la racine.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p6_3"><span>GitHub Pages est activé sur la branche <code>main</code>.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p6_4"><span>Mon site s'ouvre depuis son adresse en ligne, y compris sur mon téléphone.</span></label>
-          <label class="check-item"><input type="checkbox" data-check="p6_5"><span>Je sais corriger un texte avec le crayon, puis <strong>Commit changes</strong>.</span></label>
-        </div>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div>ton nom d'utilisateur fera partie de l'adresse de ton site. Choisis-en un professionnel, en minuscules, par exemple <code>awa-photo</code> ou <code>prenom-nom</code>. Il est possible de le changer plus tard, mais l'adresse de ton site changera aussi.</div></div>
+      <h3>2. Créer le dépôt de ton site</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Une fois connecté, clique sur le <span class="tag">+</span> en haut à droite, puis sur <span class="tag">New repository</span>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Dans <span class="tag">Repository name</span>, écris <code>ton-nom-utilisateur.github.io</code>, en remplaçant <code>ton-nom-utilisateur</code> par ton vrai nom d'utilisateur. Exemple : <code>awa-photo.github.io</code>.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Choisis <span class="tag">Public</span>. Avec un compte gratuit, GitHub Pages fonctionne avec les dépôts publics.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Active <span class="tag">Add a README file</span>.</span></div>
+        <div class="step"><span class="step-num">5</span><span>Clique sur <span class="tag">Create repository</span>.</span></div>
       </div>
-    </section>
-
-    <div class="cta-card">
-      <div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div>
-      <a href="./index.html" class="btn-cta">Clique ICI &rarr;</a>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div>un dépôt public est visible par tout le monde. N'y mets que les fichiers de ton site, rien de personnel ou de confidentiel.</div></div>
+      <p>Si tu donnes un autre nom à ton dépôt, ton site sera quand même publié, mais à une adresse de la forme <code>ton-nom-utilisateur.github.io/nom-du-depot</code>.</p>
+      <h3>3. Envoyer tes fichiers</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Dans ton dépôt, clique sur <span class="tag">Add file</span>, puis sur <span class="tag">Upload files</span>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Ouvre ton dossier <code>mon-portfolio</code> sur ton ordinateur.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Sélectionne <span class="tag">le contenu</span> du dossier (<code>index.html</code>, <code>style.css</code>, <code>script.js</code> et le dossier <code>images</code>) et glisse-le dans la page GitHub.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Attends que la liste des fichiers s'affiche en entier.</span></div>
+        <div class="step"><span class="step-num">5</span><span>En bas, dans la zone de message, écris par exemple « Première version du portfolio », puis clique sur <span class="tag">Commit changes</span>.</span></div>
+      </div>
+      <div class="callout warn"><span class="callout-pill">Attention</span><div><code>index.html</code> doit se trouver à la racine du dépôt, c'est-à-dire au premier niveau, et non dans un sous-dossier <code>mon-portfolio</code>. Sinon, GitHub ne trouve pas ta page d'accueil.</div></div>
+      <h3>4. Activer GitHub Pages</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Dans ton dépôt, clique sur l'onglet <span class="tag">Settings</span> (si tu ne le vois pas, ouvre le menu avec les trois points).</span></div>
+        <div class="step"><span class="step-num">2</span><span>Dans la colonne de gauche, clique sur <span class="tag">Pages</span>.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Sous <span class="tag">Build and deployment</span>, règle <span class="tag">Source</span> sur <span class="tag">Deploy from a branch</span>.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Dans <span class="tag">Branch</span>, choisis <span class="tag">main</span> et le dossier <span class="tag">/ (root)</span>, puis clique sur <span class="tag">Save</span>.</span></div>
+        <div class="step"><span class="step-num">5</span><span>Attends. La publication peut prendre quelques minutes, parfois jusqu'à dix.</span></div>
+        <div class="step"><span class="step-num">6</span><span>Recharge la page <span class="tag">Pages</span> : un message affiche l'adresse de ton site, par exemple <code>https://awa-photo.github.io</code>.</span></div>
+      </div>
+      <p>Clique sur l'adresse : ton portfolio est en ligne.</p>
+      <h3>5. Corriger ou mettre à jour ton site</h3>
+      <p>Une faute dans un texte ? Tu peux la corriger directement sur GitHub.</p>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Dans ton dépôt, clique sur le fichier à modifier, par exemple <code>index.html</code>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Clique sur l'icône en forme de <span class="tag">crayon</span> (Edit).</span></div>
+        <div class="step"><span class="step-num">3</span><span>Utilise <code>Ctrl + F</code> pour retrouver le texte à corriger.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Modifie le texte <span class="tag">entre les balises</span>. Ne touche pas aux chevrons <code>&lt; &gt;</code>.</span></div>
+        <div class="step"><span class="step-num">5</span><span>Clique sur <span class="tag">Commit changes</span>, puis confirme.</span></div>
+        <div class="step"><span class="step-num">6</span><span>Attends une à deux minutes et actualise ton site.</span></div>
+      </div>
+      <p>Exemple : pour passer de <code>&lt;h1&gt;Bonjour, je suis Awa&lt;/h1&gt;</code> à une autre phrase, change seulement les mots « Bonjour, je suis Awa ».</p>
+      <p>Pour remplacer un fichier entier (par exemple après une modification avec l'IA), utilise <strong>Add file</strong>, puis <strong>Upload files</strong> et envoie le nouveau fichier avec le même nom : il remplace l'ancien.</p>
+      <h3>Et le déploiement depuis AI Studio ?</h3>
+      <p>AI Studio propose aussi des boutons pour publier un projet créé en mode Build : un envoi vers GitHub et un déploiement sur Google Cloud Run. Pour ton premier portfolio, la méthode de ce guide est plus simple et gratuite :</p>
+      <ul class="clean">
+        <li>le déploiement sur Cloud Run demande un projet Google Cloud, et des frais peuvent s'appliquer ;</li>
+        <li>un projet créé avec React ne se publie pas tel quel sur GitHub Pages.</li>
+      </ul>
+      <p>Tu pourras y revenir quand tu seras plus à l'aise.</p>
+      <h3>Plus tard : avoir ta propre adresse</h3>
+      <p>Un nom de domaine comme <code>awaphoto.com</code> s'achète chez un fournisseur, généralement chaque année. GitHub Pages peut ensuite l'utiliser : dans <strong>Settings</strong>, puis <strong>Pages</strong>, tu trouveras un champ <strong>Custom domain</strong>. C'est facultatif, et ton adresse <code>github.io</code> reste parfaitement valable pour un portfolio.</p>
+      <div class="checkpoint">
+        <div class="checkpoint-title">Point de contrôle</div>
+        <label class="check-item"><input type="checkbox" data-check="p6_1"><span>J'ai un compte GitHub avec un nom d'utilisateur professionnel.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p6_2"><span>Mon dépôt est public et ses fichiers sont à la racine.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p6_3"><span>GitHub Pages est activé sur la branche <code>main</code>.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p6_4"><span>Mon site s'ouvre depuis son adresse en ligne, y compris sur mon téléphone.</span></label>
+        <label class="check-item"><input type="checkbox" data-check="p6_5"><span>Je sais corriger un texte avec le crayon, puis <strong>Commit changes</strong>.</span></label>
+      </div>
     </div>
+  </section>
 
-    <!-- ANNEXE -->
-    <section class="chapter" id="annexe">
-      <div class="chapter-banner">
-        <div class="chapter-badge">+</div>
-        <div><div class="chapter-kicker">Annexe</div><h2>Aide-mémoire et dépannage</h2></div>
+  <div class="cta-card"><div><small>Aller plus loin</small><h4>Pour une formation certifiante</h4></div><a href="./index.html" class="btn-cta">Clique ICI &rarr;</a></div>
+
+  <section class="chapter" id="annexe">
+    <div class="chapter-banner"><div class="chapter-badge">+</div><div><div class="chapter-kicker">Annexe</div><h2>Aide-mémoire et dépannage</h2></div></div>
+    <div class="chapter-body">
+      <h3>Le parcours en un coup d'œil</h3>
+      <div class="steps">
+        <div class="step"><span class="step-num">1</span><span>Préparer ton contenu et ton dossier <code>mon-portfolio</code>.</span></div>
+        <div class="step"><span class="step-num">2</span><span>Ouvrir un Chat dans AI Studio et y coller tes instructions.</span></div>
+        <div class="step"><span class="step-num">3</span><span>Demander l'accueil, puis chaque section, une par message.</span></div>
+        <div class="step"><span class="step-num">4</span><span>Enregistrer le code dans <code>index.html</code>, <code>style.css</code> et <code>script.js</code>, puis tester dans Chrome.</span></div>
+        <div class="step"><span class="step-num">5</span><span>Créer un dépôt public <code>ton-nom.github.io</code> et y envoyer les fichiers.</span></div>
+        <div class="step"><span class="step-num">6</span><span>Activer GitHub Pages sur la branche <code>main</code>, puis ouvrir ton adresse.</span></div>
       </div>
-      <div class="chapter-body">
-        <h3>Le parcours en un coup d'œil</h3>
-        <div class="steps">
-          <div class="step"><span class="step-num">1</span><span>Préparer ton contenu et ton dossier <code>mon-portfolio</code>.</span></div>
-          <div class="step"><span class="step-num">2</span><span>Ouvrir un Chat dans AI Studio et y coller tes instructions.</span></div>
-          <div class="step"><span class="step-num">3</span><span>Demander l'accueil, puis chaque section, une par message.</span></div>
-          <div class="step"><span class="step-num">4</span><span>Enregistrer le code dans <code>index.html</code>, <code>style.css</code> et <code>script.js</code>, puis tester dans Chrome.</span></div>
-          <div class="step"><span class="step-num">5</span><span>Créer un dépôt public <code>ton-nom.github.io</code> et y envoyer les fichiers.</span></div>
-          <div class="step"><span class="step-num">6</span><span>Activer GitHub Pages sur la branche <code>main</code>, puis ouvrir ton adresse.</span></div>
-        </div>
+      <h3>Quand ça ne marche pas</h3>
+      <div class="table-wrap"><table><thead><tr><th>Problème</th><th>Cause probable</th><th>Que faire</th></tr></thead><tbody>
+        <tr><td><strong>La page s'affiche sans couleurs ni mise en forme</strong></td><td><code>style.css</code> mal nommé ou absent du dossier</td><td>Vérifie le nom exact, l'extension et l'emplacement du fichier</td></tr>
+        <tr><td><strong>Un bouton ou un menu ne réagit pas</strong></td><td><code>script.js</code> absent ou erreur dans le code</td><td>Vérifie le fichier, puis décris le problème à l'IA avec le code</td></tr>
+        <tr><td><strong>Les accents s'affichent mal (Ã©)</strong></td><td>Fichier enregistré sans l'encodage UTF-8</td><td>Réenregistre le fichier avec <strong>Enregistrer sous</strong>, encodage UTF-8</td></tr>
+        <tr><td><strong>L'image n'apparaît pas</strong></td><td>Nom ou dossier de l'image différent du code</td><td>Compare le nom dans le code avec le fichier réel, majuscules comprises</td></tr>
+        <tr><td><strong>Mon fichier s'appelle <code>index.html.txt</code></strong></td><td>Le Bloc-notes a ajouté <code>.txt</code></td><td>Renomme-le et choisis <strong>Tous les fichiers</strong> à l'enregistrement</td></tr>
+        <tr><td><strong>L'IA a changé des choses que je n'avais pas demandées</strong></td><td>Demande trop large</td><td>Redis « Ne change que [...]. Garde le reste tel quel. »</td></tr>
+        <tr><td><strong>L'IA a inventé une information sur moi</strong></td><td>Contenu manquant dans ta demande</td><td>Corrige le texte toi-même et donne-lui tes vraies informations</td></tr>
+        <tr><td><strong>Erreur 404 sur ton adresse GitHub</strong></td><td><code>index.html</code> pas à la racine, ou Pages pas encore actif</td><td>Vérifie l'emplacement du fichier, l'orthographe de l'adresse, puis attends quelques minutes</td></tr>
+        <tr><td><strong>Mon changement n'apparaît pas en ligne</strong></td><td>Publication en cours ou ancienne version en mémoire</td><td>Attends une à deux minutes, puis actualise avec <code>Ctrl + F5</code></td></tr>
+        <tr><td><strong>L'IA répond n'importe quoi ou ne suit plus mes règles</strong></td><td>Conversation trop longue</td><td>Ouvre un nouveau Chat, recolle tes instructions et ton code actuel</td></tr>
+      </tbody></table></div>
+      <h3>Cinq réflexes</h3>
+      <ul class="clean">
+        <li><strong>Une chose à la fois :</strong> une section, un test.</li>
+        <li><strong>Du précis :</strong> ce que tu vois, ce que tu veux, le code concerné.</li>
+        <li><strong>Tu vérifies :</strong> l'IA peut se tromper ou inventer.</li>
+        <li><strong>Tu gardes une copie :</strong> de ton dossier et de tes instructions.</li>
+        <li><strong>Tu testes :</strong> dans Chrome avant de publier, sur téléphone après.</li>
+      </ul>
+      <h3>Pour aller plus loin</h3>
+      <p>Quand ton portfolio est en ligne, tu peux ajouter une section de témoignages, un lien de téléchargement de ton CV, ou une version en anglais. Le principe reste le même : un message précis, un fichier remplacé, un test.</p>
+      <h3>Besoin d'aide ?</h3>
+      <p><strong>ONG HLEMI &middot; Orienter pour développer</strong></p>
+      <ul class="clean">
+        <li>Téléphone : <a href="tel:+2290128821818">+229 01 28 82 18 18</a></li>
+        <li>E-mail : <a href="mailto:contact@onghlemi.org">contact@onghlemi.org</a></li>
+      </ul>
+      <h3>Sources</h3>
+      <p>Les noms des boutons et des menus ont été vérifiés dans la documentation suivante, consultée le 6 décembre 2026. Les interfaces évoluent : si un libellé diffère, cherche l'option la plus proche.</p>
+      <ul class="clean">
+        <li><strong>Build apps in Google AI Studio :</strong> mode Build, onglet Code, annotation, synchronisation GitHub, déploiement.</li>
+        <li><strong>Vibe Code with Gemini in Google AI Studio :</strong> instructions système, boutons GitHub et Deploy.</li>
+        <li><strong>URL context, Gemini API :</strong> fonctionnement et limites de la lecture de pages web.</li>
+        <li><strong>Quickstart for GitHub Pages :</strong> création du dépôt, réglage de Pages, délai de publication.</li>
+      </ul>
+    </div>
+  </section>
 
-        <h3>Quand ça ne marche pas</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Problème</th><th>Cause probable</th><th>Que faire</th></tr></thead>
-            <tbody>
-              <tr><td><strong>La page s'affiche sans couleurs ni mise en forme</strong></td><td><code>style.css</code> mal nommé ou absent du dossier</td><td>Vérifie le nom exact, l'extension et l'emplacement du fichier</td></tr>
-              <tr><td><strong>Un bouton ou un menu ne réagit pas</strong></td><td><code>script.js</code> absent ou erreur dans le code</td><td>Vérifie le fichier, puis décris le problème à l'IA avec le code</td></tr>
-              <tr><td><strong>Les accents s'affichent mal (Ã©)</strong></td><td>Fichier enregistré sans l'encodage UTF-8</td><td>Réenregistre le fichier avec <strong>Enregistrer sous</strong>, encodage UTF-8</td></tr>
-              <tr><td><strong>L'image n'apparaît pas</strong></td><td>Nom ou dossier de l'image différent du code</td><td>Compare le nom dans le code avec le fichier réel, majuscules comprises</td></tr>
-              <tr><td><strong>Mon fichier s'appelle <code>index.html.txt</code></strong></td><td>Le Bloc-notes a ajouté <code>.txt</code></td><td>Renomme-le et choisis <strong>Tous les fichiers</strong> à l'enregistrement</td></tr>
-              <tr><td><strong>L'IA a changé des choses que je n'avais pas demandées</strong></td><td>Demande trop large</td><td>Redis « Ne change que [...]. Garde le reste tel quel. »</td></tr>
-              <tr><td><strong>L'IA a inventé une information sur moi</strong></td><td>Contenu manquant dans ta demande</td><td>Corrige le texte toi-même et donne-lui tes vraies informations</td></tr>
-              <tr><td><strong>Erreur 404 sur ton adresse GitHub</strong></td><td><code>index.html</code> pas à la racine, ou Pages pas encore actif</td><td>Vérifie l'emplacement du fichier, l'orthographe de l'adresse, puis attends quelques minutes</td></tr>
-              <tr><td><strong>Mon changement n'apparaît pas en ligne</strong></td><td>Publication en cours ou ancienne version en mémoire</td><td>Attends une à deux minutes, puis actualise avec <code>Ctrl + F5</code></td></tr>
-              <tr><td><strong>L'IA répond n'importe quoi ou ne suit plus mes règles</strong></td><td>Conversation trop longue</td><td>Ouvre un nouveau Chat, recolle tes instructions et ton code actuel</td></tr>
-            </tbody>
-          </table>
-        </div>
+  <section class="closing">
+    <h2>Merci et bonne création !</h2>
+    <p>Ton portfolio, c'est ta vitrine en ligne. Prends le temps de la soigner, une section à la fois.</p>
+    <div class="closing-card">
+      <strong>ONG HLEMI &middot; Orienter pour développer</strong><br>
+      Téléphone : +229 01 28 82 18 18<br>
+      E-mail : contact@onghlemi.org
+    </div>
+    <a href="./index.html" class="btn-cta">Pour une formation certifiante, clique ICI &rarr;</a>
+  </section>
 
-        <h3>Cinq réflexes</h3>
-        <ul class="clean">
-          <li><strong>Une chose à la fois :</strong> une section, un test.</li>
-          <li><strong>Du précis :</strong> ce que tu vois, ce que tu veux, le code concerné.</li>
-          <li><strong>Tu vérifies :</strong> l'IA peut se tromper ou inventer.</li>
-          <li><strong>Tu gardes une copie :</strong> de ton dossier et de tes instructions.</li>
-          <li><strong>Tu testes :</strong> dans Chrome avant de publier, sur téléphone après.</li>
-        </ul>
-
-        <h3>Pour aller plus loin</h3>
-        <p>Quand ton portfolio est en ligne, tu peux ajouter une section de témoignages, un lien de téléchargement de ton CV, ou une version en anglais. Le principe reste le même : un message précis, un fichier remplacé, un test.</p>
-
-        <h3>Besoin d'aide ?</h3>
-        <p><strong>ONG HLEMI &middot; Orienter pour développer</strong></p>
-        <ul class="clean">
-          <li>Téléphone : <a href="tel:+2290128821818">+229 01 28 82 18 18</a></li>
-          <li>E-mail : <a href="mailto:contact@onghlemi.org">contact@onghlemi.org</a></li>
-        </ul>
-
-        <h3>Sources</h3>
-        <p>Les noms des boutons et des menus ont été vérifiés dans la documentation suivante, consultée le 6 décembre 2026. Les interfaces évoluent : si un libellé diffère, cherche l'option la plus proche.</p>
-        <ul class="clean">
-          <li><strong>Build apps in Google AI Studio :</strong> mode Build, onglet Code, annotation, synchronisation GitHub, déploiement.</li>
-          <li><strong>Vibe Code with Gemini in Google AI Studio :</strong> instructions système, boutons GitHub et Deploy.</li>
-          <li><strong>URL context, Gemini API :</strong> fonctionnement et limites de la lecture de pages web.</li>
-          <li><strong>Quickstart for GitHub Pages :</strong> création du dépôt, réglage de Pages, délai de publication.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- CLÔTURE -->
-    <section class="closing">
-      <h2>Merci et bonne création !</h2>
-      <p>Ton portfolio, c'est ta vitrine en ligne. Prends le temps de la soigner, une section à la fois.</p>
-      <div class="closing-card">
-        <strong>ONG HLEMI &middot; Orienter pour développer</strong><br>
-        Téléphone : +229 01 28 82 18 18<br>
-        E-mail : contact@onghlemi.org
-      </div>
-      <a href="./index.html" class="btn-cta">Pour une formation certifiante, clique ICI &rarr;</a>
-    </section>
-
-  </main>
+</main>
 
 <script>
   // 1. Sommaire en superposition
@@ -1323,7 +776,7 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     });
   });
 
-  // 4. Service Worker (Mode hors ligne)
+  // 4. Service Worker (cache hors ligne)
   var offlineStatus = document.getElementById('offlineStatus');
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').then(function () {
@@ -1338,7 +791,40 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     offlineStatus.style.display = 'none';
   }
 
-  // 5. Fenêtre Télécharger (toujours disponible sur Android, iPhone et Ordinateur)
+  // 5. Téléchargement réel d'une copie autonome hors ligne
+  function downloadOfflineCopy() {
+    var clone = document.documentElement.cloneNode(true);
+    ['downloadBackdrop', 'topDownloadBtn', 'offlineStatus'].forEach(function (id) {
+      var el = clone.querySelector('#' + id);
+      if (el) el.remove();
+    });
+    clone.querySelectorAll('a[href="./index.html"]').forEach(function (a) {
+      a.setAttribute('href', 'https://simplixtechgroup-cmyk.github.io/inscription-formation-siteweb/index.html');
+    });
+    clone.querySelectorAll('script').forEach(function (s) { s.remove(); });
+
+    var miniScript = document.createElement('script');
+    miniScript.textContent =
+      "var tb=document.getElementById('tocToggleBtn'),td=document.getElementById('tocDrawer'),tc=document.getElementById('tocBackdrop');" +
+      "function ct(){td.classList.remove('open');tc.classList.remove('open');}" +
+      "tb.onclick=function(){td.classList.toggle('open');tc.classList.toggle('open');};" +
+      "tc.onclick=ct;document.querySelectorAll('.toc-link').forEach(function(l){l.onclick=ct;});" +
+      "function copyCode(b){var p=b.closest('.code-block').querySelector('pre');navigator.clipboard.writeText(p.textContent).then(function(){var o=b.textContent;b.textContent='Copié !';setTimeout(function(){b.textContent=o;},1500);});}";
+    clone.querySelector('body').appendChild(miniScript);
+
+    var html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'Guide-Portfolio-IA-IMIS-Afrika.html';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // 6. Fenêtre Télécharger (écran d'accueil OU fichier hors ligne garanti)
   var deferredPrompt = null;
   var backdrop = document.getElementById('downloadBackdrop');
   var topDownloadBtn = document.getElementById('topDownloadBtn');
@@ -1358,36 +844,35 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     setTimeout(function () { openDownloadModal(); }, 1000);
   }
 
-  function showManualInstructions() {
+  function showDownloadedAndTips() {
     manualSteps.style.display = 'block';
+    dismissBtn.textContent = 'Compris';
+    dismissBtn.classList.add('understood');
+    confirmBtn.style.display = 'none';
+
+    var extra = '';
     if (isIos) {
-      manualSteps.innerHTML = '<strong>Sur iPhone / iPad (Safari) :</strong><ol><li>Appuie sur <strong>Partager</strong> en bas de l\'écran.</li><li>Choisis <strong>Sur l\'écran d\'accueil</strong>, puis <strong>Ajouter</strong>.</li></ol>';
+      extra = '<br><strong>Astuce écran d\'accueil (iPhone) :</strong> appuie sur <strong>Partager &rarr; Sur l\'écran d\'accueil</strong>.';
     } else if (isAndroid) {
-      manualSteps.innerHTML = '<strong>Sur téléphone Android (Chrome) :</strong><ol><li>Appuie sur le menu <strong>&#8942;</strong> en haut à droite.</li><li>Choisis <strong>Ajouter à l\'écran d\'accueil</strong> (ou <strong>Télécharger</strong>).</li></ol>';
+      extra = '<br><strong>Astuce écran d\'accueil (Android) :</strong> ouvre le menu <strong>&#8942; &rarr; Ajouter à l\'écran d\'accueil</strong>.';
     } else {
-      manualSteps.innerHTML = '<strong>Sur ordinateur (Chrome / Edge) :</strong><ol><li>Clique sur l\'icône d\'ajout à droite de la barre d\'adresse, ou ouvre le menu <strong>&#8942; &rarr; Enregistrer et partager</strong>.</li></ol>';
+      extra = '<br>Tu peux ouvrir le fichier téléchargé à tout moment sans connexion internet.';
     }
+
+    manualSteps.innerHTML = '<strong>Téléchargement lancé !</strong> Le fichier <code>Guide-Portfolio-IA-IMIS-Afrika.html</code> est en cours d\'enregistrement sur ton appareil.' + extra;
   }
 
   function openDownloadModal() {
-    if (deferredPrompt) {
-      manualSteps.style.display = 'none';
-      confirmBtn.style.display = 'block';
-    } else if (isIos) {
-      showManualInstructions();
-      confirmBtn.style.display = 'none';
-    } else {
-      manualSteps.style.display = 'none';
-      confirmBtn.style.display = 'block';
-    }
+    dismissBtn.textContent = 'Plus tard';
+    dismissBtn.classList.remove('understood');
+    manualSteps.style.display = 'none';
+    confirmBtn.style.display = 'block';
     backdrop.classList.add('open');
   }
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    manualSteps.style.display = 'none';
-    confirmBtn.style.display = 'block';
   });
 
   topDownloadBtn.addEventListener('click', openDownloadModal);
@@ -1400,13 +885,18 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
   confirmBtn.addEventListener('click', function () {
     if (deferredPrompt) {
       deferredPrompt.prompt();
-      deferredPrompt.userChoice.then(function () {
+      deferredPrompt.userChoice.then(function (choice) {
         deferredPrompt = null;
-        backdrop.classList.remove('open');
+        if (choice && choice.outcome === 'accepted') {
+          backdrop.classList.remove('open');
+        } else {
+          downloadOfflineCopy();
+          showDownloadedAndTips();
+        }
       });
     } else {
-      showManualInstructions();
-      confirmBtn.style.display = 'none';
+      downloadOfflineCopy();
+      showDownloadedAndTips();
     }
   });
 
