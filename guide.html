@@ -5,14 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Guide pas à pas – Créer et publier son site portfolio avec l'IA</title>
 
-<!-- Configuration PWA & Écran d'accueil (Android + iPhone) -->
 <link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#0B5FCB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Guide Portfolio IA">
-<link rel="apple-touch-icon" href="./logo-imis.png">
-<link rel="icon" type="image/png" href="./logo-imis.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="icon" type="image/png" href="./icon-192.png">
 
 <style>
   :root {
@@ -21,7 +20,6 @@
     --blue-soft: #EAF4FF;
     --blue-line: #C6DAF8;
     --orange: #FF7300;
-    --orange-dark: #D95E00;
     --orange-soft: #FFF5EC;
     --gold: #FFB81C;
     --green: #16A34A;
@@ -41,15 +39,15 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     color: var(--ink);
     line-height: 1.6;
-    padding-bottom: 84px;
+    padding-bottom: 48px;
   }
 
   /* Barre supérieure fixe */
   .app-bar {
     position: sticky;
     top: 0;
-    z-index: 50;
-    background: rgba(255, 255, 255, 0.96);
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.98);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
     padding: 10px 16px;
@@ -71,13 +69,15 @@
     min-width: 0;
   }
 
-  .brand-mini img {
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
-    object-fit: contain;
+  .symbol-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
     background: #FFFFFF;
     border: 1px solid var(--line);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
 
@@ -93,7 +93,6 @@
   .offline-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
     font-size: 11px;
     font-weight: 700;
     padding: 4px 10px;
@@ -114,30 +113,94 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
   }
 
-  .btn-nav, .btn-install-top {
+  .btn-nav, .btn-download-top {
     border: 1px solid var(--line);
     background: #FFFFFF;
     color: var(--navy);
     font-size: 12.5px;
     font-weight: 700;
-    padding: 7px 12px;
+    padding: 8px 13px;
     border-radius: 8px;
     cursor: pointer;
-    text-decoration: none;
     white-space: nowrap;
   }
 
-  .btn-install-top {
+  .btn-download-top {
     background: var(--orange);
     border-color: var(--orange);
     color: #FFFFFF;
-    display: none;
   }
 
-  /* Fenêtre modale d'installation / Enregistrement hors ligne */
-  .install-modal-backdrop {
+  /* Sommaire en superposition */
+  .toc-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 54;
+    background: rgba(14, 26, 77, 0.35);
+  }
+  .toc-backdrop.open { display: block; }
+
+  .toc-drawer {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 58;
+    background: #FFFFFF;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 22px 48px rgba(14, 26, 77, 0.18);
+    padding: 16px;
+    max-height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+
+  .toc-drawer.open { display: block; }
+
+  .toc-grid {
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 8px;
+  }
+
+  .toc-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--navy);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .toc-link:hover { border-color: var(--blue); background: var(--blue-soft); }
+
+  .toc-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #FFFFFF;
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  /* Fenêtre de téléchargement sur l'écran d'accueil */
+  .download-modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
@@ -148,13 +211,11 @@
     padding: 16px;
   }
 
-  .install-modal-backdrop.open {
-    display: flex;
-  }
+  .download-modal-backdrop.open { display: flex; }
 
-  .install-modal {
+  .download-modal {
     width: 100%;
-    max-width: 440px;
+    max-width: 450px;
     background: #FFFFFF;
     border-radius: 18px;
     padding: 24px 22px 22px;
@@ -174,36 +235,24 @@
     margin-bottom: 12px;
   }
 
-  .modal-head img {
+  .modal-symbol {
     width: 52px;
     height: 52px;
-    border-radius: 12px;
-    border: 1px solid var(--line);
-    object-fit: contain;
+    border-radius: 13px;
     background: #FFFFFF;
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
     flex-shrink: 0;
   }
 
-  .modal-head h3 {
-    font-size: 17px;
-    line-height: 1.25;
-    color: var(--navy);
-  }
+  .modal-head h3 { font-size: 17px; line-height: 1.25; color: var(--navy); }
+  .modal-head p { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
 
-  .modal-head p {
-    font-size: 12.5px;
-    color: var(--muted);
-    margin-top: 2px;
-  }
+  .modal-desc { font-size: 14px; color: var(--ink); margin-bottom: 14px; line-height: 1.5; }
 
-  .modal-desc {
-    font-size: 14px;
-    color: var(--ink);
-    margin-bottom: 16px;
-    line-height: 1.5;
-  }
-
-  .ios-steps {
+  .manual-steps {
     display: none;
     background: var(--blue-soft);
     border: 1px solid var(--blue-line);
@@ -213,15 +262,10 @@
     color: var(--navy);
     margin-bottom: 16px;
   }
+  .manual-steps ol { padding-left: 18px; margin-top: 6px; }
+  .manual-steps li { margin-bottom: 4px; }
 
-  .ios-steps ol { padding-left: 18px; margin-top: 6px; }
-  .ios-steps li { margin-bottom: 4px; }
-
-  .modal-btns {
-    display: flex;
-    gap: 10px;
-  }
-
+  .modal-btns { display: flex; gap: 10px; }
   .modal-btns button {
     flex: 1;
     border-radius: 10px;
@@ -231,63 +275,10 @@
     cursor: pointer;
     border: none;
   }
+  .btn-later { background: #F1F5F9; color: var(--muted); }
+  .btn-save-app { background: var(--orange); color: #FFFFFF; }
 
-  .btn-later {
-    background: #F1F5F9;
-    color: var(--muted);
-  }
-
-  .btn-save-app {
-    background: var(--orange);
-    color: #FFFFFF;
-  }
-
-  /* Menu Sommaire déroulant */
-  .toc-drawer {
-    display: none;
-    background: #FFFFFF;
-    border-bottom: 1px solid var(--line);
-    padding: 14px 16px;
-  }
-
-  .toc-drawer.open { display: block; }
-
-  .toc-grid {
-    max-width: 960px;
-    margin: 0 auto;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 8px;
-  }
-
-  .toc-link {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    text-decoration: none;
-    color: var(--navy);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 9px 12px;
-    font-size: 13px;
-    font-weight: 700;
-  }
-
-  .toc-num {
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: var(--blue);
-    color: #FFFFFF;
-    font-size: 11px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  /* Conteneur principal du livre */
+  /* Conteneur du guide */
   .container {
     max-width: 860px;
     margin: 22px auto 0;
@@ -297,7 +288,6 @@
     gap: 22px;
   }
 
-  /* Couverture */
   .cover {
     background: linear-gradient(155deg, var(--navy) 0%, var(--blue) 100%);
     color: #FFFFFF;
@@ -305,34 +295,11 @@
     overflow: hidden;
     box-shadow: 0 18px 45px rgba(14, 26, 77, 0.16);
   }
-
   .cover-main { padding: 34px 28px 28px; }
-
-  .cover-kicker {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 10px;
-  }
-
-  .cover h1 {
-    font-size: 32px;
-    line-height: 1.15;
-    font-weight: 900;
-    letter-spacing: -0.5px;
-    margin-bottom: 14px;
-  }
-
+  .cover-kicker { font-size: 11px; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .cover h1 { font-size: 32px; line-height: 1.15; font-weight: 900; letter-spacing: -0.5px; margin-bottom: 14px; }
   .cover h1 span { color: var(--orange); }
-
-  .cover-sub {
-    font-size: 15px;
-    color: #DCE8FC;
-    max-width: 580px;
-    margin-bottom: 20px;
-  }
+  .cover-sub { font-size: 15px; color: #DCE8FC; max-width: 580px; margin-bottom: 20px; }
 
   .cover-meta {
     display: grid;
@@ -344,21 +311,9 @@
     margin-top: 18px;
     font-size: 12.5px;
   }
+  .cover-meta small { display: block; font-size: 10px; letter-spacing: 1.2px; text-transform: uppercase; color: #93C5FD; margin-bottom: 2px; }
 
-  .cover-meta small {
-    display: block;
-    font-size: 10px;
-    letter-spacing: 1.2px;
-    text-transform: uppercase;
-    color: #93C5FD;
-    margin-bottom: 2px;
-  }
-
-  .cover-stripe {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    height: 6px;
-  }
+  .cover-stripe { display: grid; grid-template-columns: repeat(4, 1fr); height: 6px; }
   .cover-stripe div:nth-child(1) { background: var(--orange); }
   .cover-stripe div:nth-child(2) { background: var(--gold); }
   .cover-stripe div:nth-child(3) { background: var(--blue); }
@@ -377,13 +332,13 @@
     font-weight: 800;
   }
 
-  /* Cartes de chapitres */
   .chapter {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 18px;
     overflow: hidden;
     box-shadow: 0 6px 20px rgba(14, 26, 77, 0.04);
+    scroll-margin-top: 72px;
   }
 
   .chapter-banner {
@@ -409,384 +364,138 @@
     flex-shrink: 0;
   }
 
-  .chapter-kicker {
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.8px;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 3px;
-  }
-
-  .chapter-banner h2 {
-    font-size: 21px;
-    line-height: 1.22;
-    font-weight: 800;
-  }
-
+  .chapter-kicker { font-size: 11px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
+  .chapter-banner h2 { font-size: 21px; line-height: 1.22; font-weight: 800; }
   .chapter-body { padding: 24px 26px 26px; }
-
-  .chapter-body p {
-    font-size: 14.5px;
-    margin-bottom: 14px;
-    color: var(--ink);
-  }
-
-  .chapter-body h3 {
-    font-size: 17px;
-    font-weight: 800;
-    color: var(--navy);
-    margin: 22px 0 10px;
-    padding-left: 11px;
-    border-left: 4px solid var(--orange);
-  }
-
+  .chapter-body p { font-size: 14.5px; margin-bottom: 14px; color: var(--ink); }
+  .chapter-body h3 { font-size: 17px; font-weight: 800; color: var(--navy); margin: 22px 0 10px; padding-left: 11px; border-left: 4px solid var(--orange); }
   .chapter-body h3:first-child { margin-top: 0; }
 
   ul.clean { padding-left: 18px; margin-bottom: 14px; }
   ul.clean li { font-size: 14.5px; margin-bottom: 6px; }
 
-  /* Étapes numérotées */
-  .steps {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 14px;
-  }
+  .steps { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .step { background: #F8FAFE; border: 1px solid var(--line); border-radius: 10px; padding: 10px 13px; display: flex; align-items: flex-start; gap: 10px; font-size: 14px; }
+  .step-num { width: 22px; height: 22px; border-radius: 50%; background: var(--blue); color: #FFFFFF; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 2px; }
 
-  .step {
-    background: #F8FAFE;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    padding: 10px 13px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 14px;
-  }
+  .tag { display: inline-block; background: var(--blue); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
 
-  .step-num {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    background: var(--blue);
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 800;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
+  code { background: #EAF1FC; color: var(--navy); padding: 2px 6px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; }
 
-  .tag {
-    display: inline-block;
-    background: var(--blue);
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 2px 8px;
-    border-radius: 999px;
-  }
-
-  code {
-    background: #EAF1FC;
-    color: var(--navy);
-    padding: 2px 6px;
-    border-radius: 5px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-  }
-
-  /* Tableaux responsives */
-  .table-wrap {
-    overflow-x: auto;
-    margin: 10px 0 16px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-  }
-
+  .table-wrap { overflow-x: auto; margin: 10px 0 16px; border: 1px solid var(--line); border-radius: 12px; }
   table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-
-  th {
-    background: var(--blue);
-    color: #FFFFFF;
-    text-align: left;
-    padding: 10px 12px;
-    font-size: 12px;
-    font-weight: 700;
-  }
-
-  td {
-    padding: 10px 12px;
-    border-top: 1px solid var(--line);
-    vertical-align: top;
-  }
-
+  th { background: var(--blue); color: #FFFFFF; text-align: left; padding: 10px 12px; font-size: 12px; font-weight: 700; }
+  td { padding: 10px 12px; border-top: 1px solid var(--line); vertical-align: top; }
   tr:nth-child(even) td { background: #F8FAFE; }
 
-  /* Blocs à copier */
-  .code-block {
-    background: var(--navy);
-    color: #E2EEFF;
-    border-radius: 12px;
-    overflow: hidden;
-    margin: 12px 0 16px;
-  }
+  .code-block { background: var(--navy); color: #E2EEFF; border-radius: 12px; overflow: hidden; margin: 12px 0 16px; }
+  .code-head { background: rgba(255, 255, 255, 0.08); padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; color: #93C5FD; }
+  .btn-copy { border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.12); color: #FFFFFF; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+  .code-block pre { padding: 14px 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
 
-  .code-head {
-    background: rgba(255, 255, 255, 0.08);
-    padding: 8px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1.4px;
-    text-transform: uppercase;
-    color: #93C5FD;
-  }
-
-  .btn-copy {
-    border: 1px solid rgba(255, 255, 255, 0.25);
-    background: rgba(255, 255, 255, 0.12);
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 700;
-    padding: 4px 10px;
-    border-radius: 6px;
-    cursor: pointer;
-  }
-
-  .code-block pre {
-    padding: 14px 16px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 12.5px;
-    line-height: 1.55;
-    white-space: pre-wrap;
-    word-break: break-word;
-  }
-
-  /* Encarts Attention / Astuce / À faire */
-  .callout {
-    border-radius: 10px;
-    padding: 12px 15px;
-    margin: 12px 0 16px;
-    font-size: 13.5px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-  }
-
+  .callout { border-radius: 10px; padding: 12px 15px; margin: 12px 0 16px; font-size: 13.5px; display: flex; align-items: flex-start; gap: 10px; }
   .callout.warn { background: var(--orange-soft); border: 1px solid #FAD8B8; border-left: 4px solid var(--orange); }
   .callout.tip  { background: var(--green-soft); border: 1px solid #BBF7D0; border-left: 4px solid var(--green); }
   .callout.todo { background: var(--blue-soft); border: 1px solid var(--blue-line); border-left: 4px solid var(--blue); }
-
-  .callout-pill {
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 0.8px;
-    text-transform: uppercase;
-    padding: 3px 8px;
-    border-radius: 999px;
-    color: #FFFFFF;
-    flex-shrink: 0;
-    margin-top: 2px;
-  }
-
+  .callout-pill { font-size: 10.5px; font-weight: 800; letter-spacing: 0.8px; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; color: #FFFFFF; flex-shrink: 0; margin-top: 2px; }
   .callout.warn .callout-pill { background: var(--orange); }
   .callout.tip  .callout-pill { background: var(--green); }
   .callout.todo .callout-pill { background: var(--blue); }
 
-  /* Points de contrôle interactifs */
-  .checkpoint {
-    border: 1.5px solid var(--blue-line);
-    background: #F8FBFF;
-    border-radius: 14px;
-    padding: 18px 20px;
-    margin-top: 20px;
-  }
-
-  .checkpoint-title {
-    display: inline-block;
-    background: var(--blue);
-    color: #FFFFFF;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: 999px;
-    margin-bottom: 12px;
-  }
-
-  .check-item {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 14px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
-
+  .checkpoint { border: 1.5px solid var(--blue-line); background: #F8FBFF; border-radius: 14px; padding: 18px 20px; margin-top: 20px; }
+  .checkpoint-title { display: inline-block; background: var(--blue); color: #FFFFFF; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; padding: 4px 12px; border-radius: 999px; margin-bottom: 12px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; margin-bottom: 8px; cursor: pointer; }
   .check-item:last-child { margin-bottom: 0; }
   .check-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--blue); flex-shrink: 0; }
   .check-item input:checked + span { text-decoration: line-through; color: var(--muted); }
 
-  /* Bouton CTA Formation certifiante */
-  .cta-card {
-    background: var(--navy);
-    color: #FFFFFF;
-    border-radius: 16px;
-    padding: 22px 24px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-  }
-
-  .cta-card small {
-    display: block;
-    font-size: 10.5px;
-    font-weight: 800;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    color: var(--gold);
-    margin-bottom: 3px;
-  }
-
+  .cta-card { background: var(--navy); color: #FFFFFF; border-radius: 16px; padding: 22px 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; }
+  .cta-card small { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; color: var(--gold); margin-bottom: 3px; }
   .cta-card h4 { font-size: 18px; font-weight: 800; }
+  .btn-cta { display: inline-block; background: var(--orange); color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 800; padding: 11px 20px; border-radius: 999px; white-space: nowrap; }
 
-  .btn-cta {
-    display: inline-block;
-    background: var(--orange);
-    color: #FFFFFF;
-    text-decoration: none;
-    font-size: 14px;
-    font-weight: 800;
-    padding: 11px 20px;
-    border-radius: 999px;
-    white-space: nowrap;
-  }
-
-  /* Barre CTA flottante en bas */
-  .sticky-cta {
-    position: fixed;
-    bottom: 14px;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 40;
-    background: #FFFFFF;
-    border: 1.5px solid #FAD8B8;
-    box-shadow: 0 10px 30px rgba(14, 26, 77, 0.14);
-    border-radius: 999px;
-    padding: 8px 18px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    white-space: nowrap;
-  }
-
-  .sticky-cta a {
-    color: var(--orange-dark);
-    font-size: 13px;
-    font-weight: 800;
-    text-decoration: none;
-  }
-
-  /* Page finale */
-  .closing {
-    background: linear-gradient(155deg, var(--navy) 0%, var(--blue) 100%);
-    color: #FFFFFF;
-    border-radius: 20px;
-    padding: 36px 26px;
-    text-align: center;
-  }
-
+  .closing { background: linear-gradient(155deg, var(--navy) 0%, var(--blue) 100%); color: #FFFFFF; border-radius: 20px; padding: 36px 26px; text-align: center; }
   .closing h2 { font-size: 26px; margin-bottom: 8px; }
   .closing p { color: #DCE8FC; font-size: 14.5px; margin-bottom: 20px; }
-
-  .closing-card {
-    background: #FFFFFF;
-    color: var(--navy);
-    border-radius: 14px;
-    padding: 18px 22px;
-    max-width: 380px;
-    margin: 0 auto 20px;
-    font-size: 13.5px;
-    line-height: 1.7;
-  }
+  .closing-card { background: #FFFFFF; color: var(--navy); border-radius: 14px; padding: 18px 22px; max-width: 380px; margin: 0 auto 20px; font-size: 13.5px; line-height: 1.7; }
 
   @media (max-width: 640px) {
     .cover h1 { font-size: 26px; }
     .cover-meta { grid-template-columns: 1fr; }
     .chapter-banner, .chapter-body { padding-left: 18px; padding-right: 18px; }
     .offline-pill { display: none; }
+    .brand-mini-text { display: none; }
   }
 </style>
 </head>
 <body>
 
+  <div class="toc-backdrop" id="tocBackdrop"></div>
+
   <!-- Barre supérieure fixe -->
   <header class="app-bar">
     <div class="app-bar-inner">
       <div class="brand-mini">
-        <img src="./logo-imis.png" alt="IMIS Afrika" onerror="this.style.display='none';">
+        <!-- Symbole hexagonal vectoriel net (ne s'écrase jamais) -->
+        <div class="symbol-badge" aria-label="Symbole IMIS Afrika">
+          <svg width="24" height="24" viewBox="0 0 100 100">
+            <polygon points="58,18 85,33 85,67 58,82 31,67 31,33" fill="#FED7AA"/>
+            <polygon points="44,16 73,32 73,68 44,84 15,68 15,32" fill="#E84E0F"/>
+            <polygon points="44,33 58,41 58,59 44,67 30,59 30,41" fill="#FFFFFF"/>
+          </svg>
+        </div>
         <div class="brand-mini-text">Guide Portfolio IA</div>
         <span class="offline-pill" id="offlineStatus">Mise en cache...</span>
       </div>
       <div class="bar-actions">
-        <button type="button" class="btn-install-top" id="topInstallBtn">Enregistrer sur le téléphone</button>
+        <button type="button" class="btn-download-top" id="topDownloadBtn">Télécharger</button>
         <button type="button" class="btn-nav" id="tocToggleBtn">Sommaire</button>
       </div>
     </div>
+
+    <!-- Sommaire superposé -->
+    <nav class="toc-drawer" id="tocDrawer">
+      <div class="toc-grid">
+        <a href="#intro" class="toc-link"><span class="toc-num">&bull;</span> Introduction</a>
+        <a href="#p1" class="toc-link"><span class="toc-num">1</span> Les bases à connaître</a>
+        <a href="#p2" class="toc-link"><span class="toc-num">2</span> Prendre en main Google AI Studio</a>
+        <a href="#p3" class="toc-link"><span class="toc-num">3</span> Bien remplir les instructions</a>
+        <a href="#p4" class="toc-link"><span class="toc-num">4</span> Choisir les bons outils</a>
+        <a href="#p5" class="toc-link"><span class="toc-num">5</span> Construire ton portfolio</a>
+        <a href="#p6" class="toc-link"><span class="toc-num">6</span> GitHub et mise en ligne</a>
+        <a href="#annexe" class="toc-link"><span class="toc-num">+</span> Aide-mémoire &amp; dépannage</a>
+      </div>
+    </nav>
   </header>
 
-  <!-- Sommaire rapide -->
-  <nav class="toc-drawer" id="tocDrawer">
-    <div class="toc-grid">
-      <a href="#intro" class="toc-link"><span class="toc-num">&bull;</span> Introduction</a>
-      <a href="#p1" class="toc-link"><span class="toc-num">1</span> Les bases à connaître</a>
-      <a href="#p2" class="toc-link"><span class="toc-num">2</span> Prendre en main Google AI Studio</a>
-      <a href="#p3" class="toc-link"><span class="toc-num">3</span> Bien remplir les instructions</a>
-      <a href="#p4" class="toc-link"><span class="toc-num">4</span> Choisir les bons outils</a>
-      <a href="#p5" class="toc-link"><span class="toc-num">5</span> Construire ton portfolio</a>
-      <a href="#p6" class="toc-link"><span class="toc-num">6</span> GitHub et mise en ligne</a>
-      <a href="#annexe" class="toc-link"><span class="toc-num">+</span> Aide-mémoire &amp; dépannage</a>
-    </div>
-  </nav>
-
-  <!-- Fenêtre proposant d'enregistrer sur l'écran d'accueil -->
-  <div class="install-modal-backdrop" id="installBackdrop">
-    <div class="install-modal">
+  <!-- Fenêtre proposant de télécharger le guide sur l'écran d'accueil -->
+  <div class="download-modal-backdrop" id="downloadBackdrop">
+    <div class="download-modal">
       <div class="modal-head">
-        <img src="./logo-imis.png" alt="IMIS Afrika" onerror="this.style.display='none';">
+        <div class="modal-symbol">
+          <svg width="34" height="34" viewBox="0 0 100 100">
+            <polygon points="58,18 85,33 85,67 58,82 31,67 31,33" fill="#FED7AA"/>
+            <polygon points="44,16 73,32 73,68 44,84 15,68 15,32" fill="#E84E0F"/>
+            <polygon points="44,33 58,41 58,59 44,67 30,59 30,41" fill="#FFFFFF"/>
+          </svg>
+        </div>
         <div>
-          <h3>Enregistrer ce guide sur ton téléphone</h3>
-          <p>IMIS Afrika &middot; Accessible même sans connexion</p>
+          <h3>Télécharger ce guide</h3>
+          <p>Accès hors ligne sur ton écran d'accueil</p>
         </div>
       </div>
       <p class="modal-desc">
-        Ajoute ce guide à ton écran d'accueil avec le logo <strong>IMIS Afrika</strong> pour l'ouvrir à tout moment, même en mode hors ligne.
+        Enregistre ce guide sur ton téléphone ou ton ordinateur pour l'ouvrir à tout moment, même sans connexion internet.
       </p>
-      <div class="ios-steps" id="iosSteps">
-        <strong>Sur iPhone / iPad (Safari) :</strong>
-        <ol>
-          <li>Appuie sur le bouton <strong>Partager</strong> en bas de l'écran.</li>
-          <li>Fais défiler et choisis <strong>Sur l'écran d'accueil</strong>.</li>
-          <li>Valide en appuyant sur <strong>Ajouter</strong>.</li>
-        </ol>
-      </div>
+      <div class="manual-steps" id="manualSteps"></div>
       <div class="modal-btns">
-        <button type="button" class="btn-later" id="dismissInstallBtn">Plus tard</button>
-        <button type="button" class="btn-save-app" id="confirmInstallBtn">Enregistrer sur l'écran d'accueil</button>
+        <button type="button" class="btn-later" id="dismissDownloadBtn">Plus tard</button>
+        <button type="button" class="btn-save-app" id="confirmDownloadBtn">Télécharger</button>
       </div>
     </div>
   </div>
 
-  <!-- CONTENU COMPLET DU GUIDE (26 pages) -->
+  <!-- CONTENU COMPLET DU GUIDE -->
   <main class="container">
 
     <!-- COUVERTURE -->
@@ -794,11 +503,8 @@
       <div class="cover-main">
         <div class="cover-kicker">Formation organisée par l'ONG HLEMI &middot; Guide pas à pas</div>
         <h1>Créer et publier son <span>site portfolio</span> avec l'IA</h1>
-        <p class="cover-sub">
-          De Google AI Studio à la mise en ligne sur GitHub : un guide pour débutants, étape par étape.
-        </p>
+        <p class="cover-sub">De Google AI Studio à la mise en ligne sur GitHub : un guide pour débutants, étape par étape.</p>
         <a href="./index.html" class="btn-cta">Pour une formation certifiante, clique ICI &rarr;</a>
-
         <div class="cover-meta">
           <div><small>Formation</small>Initiation à la création de site web portfolio par l'IA</div>
           <div><small>Date</small>5 décembre 2026</div>
@@ -816,18 +522,11 @@
     <section class="chapter" id="intro">
       <div class="chapter-banner">
         <div class="chapter-badge">&bull;</div>
-        <div>
-          <div class="chapter-kicker">Pour commencer</div>
-          <h2>Introduction</h2>
-        </div>
+        <div><div class="chapter-kicker">Pour commencer</div><h2>Introduction</h2></div>
       </div>
       <div class="chapter-body">
-        <p>
-          Ce guide te permet de créer ton site portfolio avec l'aide de l'IA, puis de le mettre en ligne, même si tu n'as jamais écrit une ligne de code.
-        </p>
-        <p>
-          Il prolonge la formation « Initiation à la création de site web portfolio par l'IA », organisée par l'ONG HLEMI avec IMIS Afrika, SRTB et Benin Excellence, le 5 décembre 2026 à la Bibliothèque SRTB-Benin Excellence de Cotonou. Pendant la formation, on a vu pourquoi avoir un site, comment il fonctionne et comment parler à une IA. Ici, tu refais le chemin à ton rythme, étape par étape.
-        </p>
+        <p>Ce guide te permet de créer ton site portfolio avec l'aide de l'IA, puis de le mettre en ligne, même si tu n'as jamais écrit une ligne de code.</p>
+        <p>Il prolonge la formation « Initiation à la création de site web portfolio par l'IA », organisée par l'ONG HLEMI avec IMIS Afrika, SRTB et Benin Excellence, le 5 décembre 2026 à la Bibliothèque SRTB-Benin Excellence de Cotonou. Pendant la formation, on a vu pourquoi avoir un site, comment il fonctionne et comment parler à une IA. Ici, tu refais le chemin à ton rythme, étape par étape.</p>
 
         <h3>Ce que tu auras à la fin</h3>
         <ul class="clean">
@@ -860,10 +559,7 @@
     <section class="chapter" id="p1">
       <div class="chapter-banner">
         <div class="chapter-badge">1</div>
-        <div>
-          <div class="chapter-kicker">Partie 1</div>
-          <h2>Les bases à connaître</h2>
-        </div>
+        <div><div class="chapter-kicker">Partie 1</div><h2>Les bases à connaître</h2></div>
       </div>
       <div class="chapter-body">
         <p>Un site portfolio est une page web qui présente qui tu es, ce que tu sais faire et comment te contacter. Cette partie rappelle le minimum à comprendre pour guider l'IA et vérifier son travail.</p>
@@ -965,10 +661,7 @@
     <section class="chapter" id="p2">
       <div class="chapter-banner">
         <div class="chapter-badge">2</div>
-        <div>
-          <div class="chapter-kicker">Partie 2</div>
-          <h2>Prendre en main Google AI Studio</h2>
-        </div>
+        <div><div class="chapter-kicker">Partie 2</div><h2>Prendre en main Google AI Studio</h2></div>
       </div>
       <div class="chapter-body">
         <p>Google AI Studio est un site gratuit de Google où tu discutes avec les modèles Gemini. Tu y décris ton site, et l'IA écrit le code. Son avantage pour toi : tu peux régler précisément comment l'IA se comporte, grâce aux <strong>instructions</strong> (partie 3) et aux <strong>outils</strong> (partie 4).</p>
@@ -1042,10 +735,7 @@
     <section class="chapter" id="p3">
       <div class="chapter-banner">
         <div class="chapter-badge">3</div>
-        <div>
-          <div class="chapter-kicker">Partie 3</div>
-          <h2>Bien remplir les instructions</h2>
-        </div>
+        <div><div class="chapter-kicker">Partie 3</div><h2>Bien remplir les instructions</h2></div>
       </div>
       <div class="chapter-body">
         <p>Les instructions (appelées <em>system instructions</em> dans AI Studio) sont le réglage qui change le plus la qualité des résultats. Tu les écris une seule fois, et l'IA les applique à chaque réponse de la conversation. Sans elles, tu dois répéter « je suis débutant », « fais trois fichiers », « explique-moi » à chaque message.</p>
@@ -1172,10 +862,7 @@ Façon de répondre :
     <section class="chapter" id="p4">
       <div class="chapter-banner">
         <div class="chapter-badge">4</div>
-        <div>
-          <div class="chapter-kicker">Partie 4</div>
-          <h2>Choisir les bons outils</h2>
-        </div>
+        <div><div class="chapter-kicker">Partie 4</div><h2>Choisir les bons outils</h2></div>
       </div>
       <div class="chapter-body">
         <p>Pour un portfolio, tu as besoin de très peu d'outils. La règle : n'active un outil que si tu peux dire à quoi il te sert dans la tâche en cours. Chaque outil activé change la façon dont l'IA répond, et plus il y en a, plus il est difficile de comprendre d'où vient une erreur.</p>
@@ -1251,10 +938,7 @@ Façon de répondre :
     <section class="chapter" id="p5">
       <div class="chapter-banner">
         <div class="chapter-badge">5</div>
-        <div>
-          <div class="chapter-kicker">Partie 5</div>
-          <h2>Construire ton portfolio avec AI Studio</h2>
-        </div>
+        <div><div class="chapter-kicker">Partie 5</div><h2>Construire ton portfolio avec AI Studio</h2></div>
       </div>
       <div class="chapter-body">
         <p>Tu as maintenant tout ce qu'il faut. Cette partie te fait avancer de l'idée jusqu'à un site qui s'ouvre dans Chrome sur ton ordinateur. Le principe : une section à la fois, un test après chaque étape.</p>
@@ -1400,10 +1084,7 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     <section class="chapter" id="p6">
       <div class="chapter-banner">
         <div class="chapter-badge">6</div>
-        <div>
-          <div class="chapter-kicker">Partie 6</div>
-          <h2>GitHub et la mise en ligne</h2>
-        </div>
+        <div><div class="chapter-kicker">Partie 6</div><h2>GitHub et la mise en ligne</h2></div>
       </div>
       <div class="chapter-body">
         <p>Ton site fonctionne sur ton ordinateur, mais personne d'autre ne peut le voir. Pour le publier, il faut l'héberger : le placer sur un ordinateur toujours allumé et connecté à internet. GitHub le fait gratuitement avec un service appelé <strong>GitHub Pages</strong>.</p>
@@ -1516,10 +1197,7 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     <section class="chapter" id="annexe">
       <div class="chapter-banner">
         <div class="chapter-badge">+</div>
-        <div>
-          <div class="chapter-kicker">Annexe</div>
-          <h2>Aide-mémoire et dépannage</h2>
-        </div>
+        <div><div class="chapter-kicker">Annexe</div><h2>Aide-mémoire et dépannage</h2></div>
       </div>
       <div class="chapter-body">
         <h3>Le parcours en un coup d'œil</h3>
@@ -1595,25 +1273,33 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
 
   </main>
 
-  <!-- Barre CTA flottante -->
-  <div class="sticky-cta">
-    <a href="./index.html">Formation certifiante ? Clique ICI &rarr;</a>
-  </div>
-
 <script>
-  // 1. Sommaire dépliant
+  // 1. Sommaire en superposition
   var tocBtn = document.getElementById('tocToggleBtn');
   var tocDrawer = document.getElementById('tocDrawer');
+  var tocBackdrop = document.getElementById('tocBackdrop');
+
+  function closeToc() {
+    tocDrawer.classList.remove('open');
+    tocBackdrop.classList.remove('open');
+  }
+
   tocBtn.addEventListener('click', function () {
-    tocDrawer.classList.toggle('open');
-  });
-  document.querySelectorAll('.toc-link').forEach(function (link) {
-    link.addEventListener('click', function () {
-      tocDrawer.classList.remove('open');
-    });
+    var willOpen = !tocDrawer.classList.contains('open');
+    if (willOpen) {
+      tocDrawer.classList.add('open');
+      tocBackdrop.classList.add('open');
+    } else {
+      closeToc();
+    }
   });
 
-  // 2. Boutons Copier sur les blocs de code
+  tocBackdrop.addEventListener('click', closeToc);
+  document.querySelectorAll('.toc-link').forEach(function (link) {
+    link.addEventListener('click', closeToc);
+  });
+
+  // 2. Boutons Copier
   function copyCode(btn) {
     var pre = btn.closest('.code-block').querySelector('pre');
     navigator.clipboard.writeText(pre.textContent).then(function () {
@@ -1623,12 +1309,10 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     });
   }
 
-  // 3. Sauvegarde hors ligne des cases à cocher (localStorage)
+  // 3. Sauvegarde hors ligne des points de contrôle
   var STORAGE_KEY = 'guide_portfolio_checks_v1';
   var savedChecks = {};
-  try {
-    savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
-  } catch (e) { savedChecks = {}; }
+  try { savedChecks = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { savedChecks = {}; }
 
   document.querySelectorAll('input[data-check]').forEach(function (box) {
     var id = box.getAttribute('data-check');
@@ -1654,65 +1338,81 @@ Explique la cause, puis donne-moi le fichier corrigé en entier.</pre>
     offlineStatus.style.display = 'none';
   }
 
-  // 5. Fenêtre d'installation sur l'écran d'accueil (Android/Chrome + iPhone Safari)
+  // 5. Fenêtre Télécharger (toujours disponible sur Android, iPhone et Ordinateur)
   var deferredPrompt = null;
-  var backdrop = document.getElementById('installBackdrop');
-  var topInstallBtn = document.getElementById('topInstallBtn');
-  var confirmBtn = document.getElementById('confirmInstallBtn');
-  var dismissBtn = document.getElementById('dismissInstallBtn');
-  var iosSteps = document.getElementById('iosSteps');
+  var backdrop = document.getElementById('downloadBackdrop');
+  var topDownloadBtn = document.getElementById('topDownloadBtn');
+  var confirmBtn = document.getElementById('confirmDownloadBtn');
+  var dismissBtn = document.getElementById('dismissDownloadBtn');
+  var manualSteps = document.getElementById('manualSteps');
 
   var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
   var isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  var isAndroid = /android/i.test(navigator.userAgent);
   var dismissed = false;
-  try { dismissed = sessionStorage.getItem('install_dismissed') === '1'; } catch (e) {}
+  try { dismissed = sessionStorage.getItem('download_dismissed') === '1'; } catch (e) {}
+
+  if (isStandalone) {
+    topDownloadBtn.style.display = 'none';
+  } else if (!dismissed) {
+    setTimeout(function () { openDownloadModal(); }, 1000);
+  }
+
+  function showManualInstructions() {
+    manualSteps.style.display = 'block';
+    if (isIos) {
+      manualSteps.innerHTML = '<strong>Sur iPhone / iPad (Safari) :</strong><ol><li>Appuie sur <strong>Partager</strong> en bas de l\'écran.</li><li>Choisis <strong>Sur l\'écran d\'accueil</strong>, puis <strong>Ajouter</strong>.</li></ol>';
+    } else if (isAndroid) {
+      manualSteps.innerHTML = '<strong>Sur téléphone Android (Chrome) :</strong><ol><li>Appuie sur le menu <strong>&#8942;</strong> en haut à droite.</li><li>Choisis <strong>Ajouter à l\'écran d\'accueil</strong> (ou <strong>Télécharger</strong>).</li></ol>';
+    } else {
+      manualSteps.innerHTML = '<strong>Sur ordinateur (Chrome / Edge) :</strong><ol><li>Clique sur l\'icône d\'ajout à droite de la barre d\'adresse, ou ouvre le menu <strong>&#8942; &rarr; Enregistrer et partager</strong>.</li></ol>';
+    }
+  }
+
+  function openDownloadModal() {
+    if (deferredPrompt) {
+      manualSteps.style.display = 'none';
+      confirmBtn.style.display = 'block';
+    } else if (isIos) {
+      showManualInstructions();
+      confirmBtn.style.display = 'none';
+    } else {
+      manualSteps.style.display = 'none';
+      confirmBtn.style.display = 'block';
+    }
+    backdrop.classList.add('open');
+  }
 
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     deferredPrompt = e;
-    if (!isStandalone) {
-      topInstallBtn.style.display = 'inline-block';
-      if (!dismissed) {
-        setTimeout(function () { backdrop.classList.add('open'); }, 900);
-      }
-    }
+    manualSteps.style.display = 'none';
+    confirmBtn.style.display = 'block';
   });
 
-  // Pour iPhone / iPad Safari
-  if (isIos && !isStandalone) {
-    topInstallBtn.style.display = 'inline-block';
-    iosSteps.style.display = 'block';
-    confirmBtn.style.display = 'none';
-    if (!dismissed) {
-      setTimeout(function () { backdrop.classList.add('open'); }, 1100);
-    }
-  }
-
-  topInstallBtn.addEventListener('click', function () {
-    backdrop.classList.add('open');
-  });
+  topDownloadBtn.addEventListener('click', openDownloadModal);
 
   dismissBtn.addEventListener('click', function () {
     backdrop.classList.remove('open');
-    try { sessionStorage.setItem('install_dismissed', '1'); } catch (e) {}
+    try { sessionStorage.setItem('download_dismissed', '1'); } catch (e) {}
   });
 
   confirmBtn.addEventListener('click', function () {
-    if (!deferredPrompt) {
-      backdrop.classList.remove('open');
-      return;
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        backdrop.classList.remove('open');
+      });
+    } else {
+      showManualInstructions();
+      confirmBtn.style.display = 'none';
     }
-    deferredPrompt.prompt();
-    deferredPrompt.userChoice.then(function () {
-      deferredPrompt = null;
-      backdrop.classList.remove('open');
-      topInstallBtn.style.display = 'none';
-    });
   });
 
   window.addEventListener('appinstalled', function () {
     backdrop.classList.remove('open');
-    topInstallBtn.style.display = 'none';
+    topDownloadBtn.style.display = 'none';
   });
 </script>
 </body>
